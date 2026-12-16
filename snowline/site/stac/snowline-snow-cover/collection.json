@@ -54,7 +54,7 @@
    "interval": [
     [
      "2025-10-03T00:00:00Z",
-     "2026-11-25T23:59:59Z"
+     "2026-12-13T23:59:59Z"
     ]
    ]
   }
@@ -563,6 +563,36 @@
   {
    "rel": "item",
    "href": "./2026-11-25/2026-11-25.json",
+   "type": "application/geo+json"
+  },
+  {
+   "rel": "item",
+   "href": "./2026-12-07/2026-12-07.json",
+   "type": "application/geo+json"
+  },
+  {
+   "rel": "item",
+   "href": "./2026-12-08/2026-12-08.json",
+   "type": "application/geo+json"
+  },
+  {
+   "rel": "item",
+   "href": "./2026-12-09/2026-12-09.json",
+   "type": "application/geo+json"
+  },
+  {
+   "rel": "item",
+   "href": "./2026-12-10/2026-12-10.json",
+   "type": "application/geo+json"
+  },
+  {
+   "rel": "item",
+   "href": "./2026-12-12/2026-12-12.json",
+   "type": "application/geo+json"
+  },
+  {
+   "rel": "item",
+   "href": "./2026-12-13/2026-12-13.json",
    "type": "application/geo+json"
   }
  ]
