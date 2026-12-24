@@ -33,7 +33,7 @@ async function agreement() {
 
   box.innerHTML = `
     <p><span class="big">${pct}%</span></p>
-    <p>${ag.toLocaleString('en-US')} of ${ev.toLocaleString('en-US')} station checks agreed with the map this season (${s.label}), on ${rows.length} days. Each pass is counted on its own. The map missed snow at ${miss} stations and showed snow at ${fs} where the ground was bare.</p>
+    <p>${ag.toLocaleString('en-US')} of ${ev.toLocaleString('en-US')} station checks agreed with the map this season (${s.label}), on ${rows.length} days. Each pass is counted on its own. In ${miss} checks the map missed snow, and in ${fs} it showed snow on bare ground.</p>
     ${le ? `<p class="muted small">With <strong>See past the clouds</strong>, the latest view agrees on ${Math.round(la / le * 100)}% of ${le.toLocaleString('en-US')} checks. It can check more stations because it sees more of the area.</p>` : ''}
     <div class="table-wrap"><table class="stack">
       <thead><tr><th scope="col">Date</th><th scope="col" class="n">Stations</th><th scope="col" class="n">Agree</th><th scope="col" class="n">Missed</th><th scope="col" class="n">False snow</th></tr></thead>
@@ -42,7 +42,7 @@ async function agreement() {
         <td class="n" data-label="Stations">${v.evaluated}</td>
         <td class="n" data-label="Agree">${v.pct}%</td>
         <td class="n" data-label="Missed">${v.miss}</td>
-        <td class="n" data-label="False snow">${v.false_snow}</td></tr>`).join('')}</tbody>
+        <td class="n wide" data-label="False snow">${v.false_snow}</td></tr>`).join('')}</tbody>
     </table></div>
     <p class="src">Source: <a href="/snow/data/snotel_agreement.json">snotel_agreement.json</a>, made ${asOf ? fmtFull(asOf) : 'on the last run'}. Ground depth: <a href="${SNOTEL_URL}" target="_blank" rel="noopener">NRCS SNOTEL</a>. Checks count a station as snow at 2 in or more, and bare at 0.</p>`;
 }
@@ -87,12 +87,12 @@ function renderStations() {
   body.innerHTML = rows.map(r => `
     <tr>
       <td class="nolabel"><button type="button" class="station-btn" aria-expanded="${ST.open.has(r.id)}" aria-controls="ch-${esc(r.id.replace(/[^A-Za-z0-9]/g, ''))}" data-id="${esc(r.id)}">${esc(r.name)}</button>
-        <span class="sub">Site ${esc(r.id.split(':')[0])}</span></td>
-      <td class="n" data-label="Elevation">${r.elev != null ? Math.round(r.elev).toLocaleString('en-US') + ' ft' : '—'}</td>
+        <span class="sub">${r.elev != null ? Math.round(r.elev).toLocaleString('en-US') + ' ft, ' : ''}site ${esc(r.id.split(':')[0])}</span></td>
+      <td class="n wide" data-label="Elevation">${r.elev != null ? Math.round(r.elev).toLocaleString('en-US') + ' ft' : '—'}</td>
       <td class="n" data-label="Depth"><span>${r.depth != null ? f(r.depth, ' in') : '—'}${r.asOf ? `<span class="sub">${fmtDay(r.asOf)}</span>` : ''}</span></td>
-      <td class="n" data-label="Median">${f(r.median, ' in')}</td>
+      <td class="n wide" data-label="Median">${f(r.median, ' in')}</td>
       <td class="n" data-label="% of median">${r.pct != null ? r.pct + '%' : '—'}</td>
-      <td class="n" data-label="Water">${f(r.swe, ' in')}</td>
+      <td class="n wide" data-label="Water">${f(r.swe, ' in')}</td>
     </tr>
     <tr class="chart-row" id="ch-${esc(r.id.replace(/[^A-Za-z0-9]/g, ''))}" ${ST.open.has(r.id) ? '' : 'hidden'}>
       <td colspan="6"><div class="chart-box" data-id="${esc(r.id)}"></div></td>
@@ -169,7 +169,7 @@ function renderPasses() {
     return `<tr>
       <td class="nolabel"><span>${fmtDay(r.dt)}${r.why ? `<span class="sub">${esc(r.why)}</span>` : ''}</span></td>
       <td class="n" data-label="Seen">${seen != null ? Math.round(seen) + '%' : '—'}</td>
-      <td class="n" data-label="Cloud">${cloud != null ? Math.round(cloud) + '%' : '—'}</td>
+      <td class="n wide" data-label="Cloud">${cloud != null ? Math.round(cloud) + '%' : '—'}</td>
       <td class="n" data-label="Map">${PASS.mapped.has(r.dt) ? `<a href="/snow/#date=${r.dt}">Open this day</a>` : '<span class="muted">No map</span>'}</td>
     </tr>`;
   }).join('') || '<tr><td colspan="4" class="muted">No passes yet this season.</td></tr>';

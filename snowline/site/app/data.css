@@ -44,20 +44,18 @@ pre { margin: 0; padding: 12px; background: var(--paper); border: 1px solid var(
 .hist { display: block; width: 100%; height: auto; }
 .hist text { font: 12px var(--font); fill: var(--ink-2); }
 
+/* On phones a row stays one row: the name, then the numbers that matter with small labels above.
+   Cells marked .wide show only on wider screens. */
 @media (max-width: 640px) {
-  .stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .stack, .stack tbody, .stack tr, .stack td { display: block; width: 100%; }
-  .stack tr { padding: 12px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; }
-  .stack tr.chart-row { display: block; }
-  .stack td.nolabel { grid-column: 1 / -1; }
-  .stack tr.chart-row { padding: 0 0 12px; border-bottom: 1px solid var(--line); }
-  .stack td { border: 0; padding: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; min-height: 26px; }
-  .stack td.nolabel { display: block; }
-  .stack td.nolabel .sub { display: block; text-align: left; }
-  .stack td[data-label]::before { content: attr(data-label); color: var(--ink-2); font-size: var(--t-s); font-weight: 600; }
-  .stack td .sub { text-align: right; }
-  .stack .n { text-align: right; }
-  .stack tr.chart-row td { display: block; }
+  .stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .stack, .stack tbody { display: block; }
+  .stack tr { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-flow: column; grid-auto-columns: minmax(58px, auto); gap: 14px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .stack td { border: 0; padding: 0; display: block; }
+  .stack .wide { display: none; }
+  .stack td[data-label]::before { content: attr(data-label); display: block; color: var(--ink-2); font-size: 12px; font-weight: 500; }
+  .stack td[data-label="Date"]::before, .stack td[data-label="Depth"] .sub { display: none; }
+  .stack tr.chart-row { display: block; padding: 0 0 12px; }
+  .stack tr[hidden] { display: none; }
   .big { font-size: 34px; }
 }
 [id] { scroll-margin-top: 72px; }

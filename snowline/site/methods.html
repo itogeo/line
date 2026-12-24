@@ -35,23 +35,22 @@
     <a href="/snow/metadata.html">Data</a>
   </nav>
 
-  <p class="lede">Snowline turns free satellite pictures into a map of where the snow is, every day. Here is what it shows, how often it updates, what it cannot see, and how well it matches the ground stations.</p>
+  <p class="lede">Snowline turns free satellite pictures into a map of where the snow is. Here is what it shows, how often it updates, what it cannot see, and how well it matches the ground stations.</p>
 
   <section class="card" aria-labelledby="h-shows">
     <h2 id="h-shows">What the map shows</h2>
     <div class="key">
       <span><i class="sw snow"></i>Snow</span>
       <span><i class="sw cloud"></i>Cloud</span>
-      <span><i class="sw ground"></i>Bare ground</span>
       <span><i class="sw unseen"></i>No picture that day</span>
     </div>
-    <p>Blue is snow that the satellite saw. Grey is cloud. Cloud hides the ground, so the map cannot say what is under it. Bare ground is clear ground with no snow. Hatched areas had no picture that day, usually because the satellite's strip did not cover them.</p>
+    <p>Blue is snow that the satellite saw. Grey is cloud. Cloud hides the ground, so the map cannot say what is under it. Where the plain map shows through, the ground was bare. Hatched areas had no picture that day, usually because the satellite's strip did not cover them.</p>
     <p>Turn on <strong>See past the clouds</strong> to fill cloud and gaps with the newest clear look from the last 10 days. A spot filled that way can be up to 10 days old.</p>
   </section>
 
   <section class="card" aria-labelledby="h-often">
     <h2 id="h-often">How often it updates</h2>
-    <p>Every day. A daily job checks for new satellite passes and makes a map from each one that covers at least a tenth of the area. The ground-station readings update daily too. The job is scheduled for late morning Mountain time, but GitHub's scheduler often runs it later, so a day's map can appear in the afternoon.</p>
+    <p>A daily job checks for new satellite passes and makes a map from each one that covers at least a tenth of the area. The ground-station readings update daily too. New maps usually appear between late morning and early afternoon, Mountain time. The satellites don’t pass every day, so some days have no new map.</p>
     <p>Maps are made from October 1 to May 31. Outside that season, no passes are processed.</p>
   </section>
 

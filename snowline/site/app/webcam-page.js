@@ -26,7 +26,7 @@ const cards = [];
 
 function build(site, i) {
   const el = document.createElement('article');
-  el.className = 'cam';
+  el.className = site.cams[0].type === 'iframe' ? 'cam video' : 'cam';
   el.dataset.group = site.group;
   const multi = site.cams.length > 1;
   const first = site.cams[0];
@@ -37,18 +37,16 @@ function build(site, i) {
       <span class="cam-note ${video ? 'cam-video' : 'cam-none'}">${video ? 'Live video. Tap to watch at the source.' : 'No picture right now'}</span>
     </a>
     <div class="cam-body">
-      <h2 class="cam-name">${esc(site.name)}</h2>
+      <div class="cam-head"><h2 class="cam-name">${esc(site.name)}</h2><p class="cam-meta" aria-live="off"></p></div>
       ${multi ? `<div class="chips views" role="group" aria-label="Choose a direction for ${esc(site.name)}">${site.cams.map((c, k) =>
         `<button type="button" class="chip" data-view="${k}" aria-pressed="${k === 0}">${esc(c.view || 'View ' + (k + 1))}</button>`).join('')}</div>` : ''}
-      <p class="cam-meta" aria-live="off"></p>
-      <a class="cam-src" href="${esc(site.link)}" target="_blank" rel="noopener">Open the source <span aria-hidden="true">&nbsp;↗</span></a>
     </div>`;
   const card = { el, site, cur: 0, img: el.querySelector('img'), meta: el.querySelector('.cam-meta'), visible: false, loaded: false, video };
   if (multi) el.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => show(card, +b.dataset.view)));
   if (card.img) {
     card.img.addEventListener('load', () => {
       el.classList.remove('dead');
-      card.meta.textContent = 'Loaded ' + clock(new Date());
+      card.meta.textContent = clock(new Date());
     });
     card.img.addEventListener('error', () => {
       el.classList.add('dead');
@@ -71,7 +69,6 @@ function load(card) {
 function show(card, k) {
   card.cur = k;
   card.el.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.view === k)));
-  card.el.querySelector('.cam-src').href = card.site.cams[k].link;
   card.el.querySelector('.cam-pic').href = card.site.cams[k].link;
   load(card);
 }
