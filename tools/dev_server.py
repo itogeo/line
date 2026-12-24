@@ -58,7 +58,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         super().do_GET()
 
     def from_live(self):
-        req = urllib.request.Request(LIVE + self.path, headers={"User-Agent": "snowline-dev/1.0"})
+        req = urllib.request.Request(self.server.live + self.path, headers={"User-Agent": "snowline-dev/1.0"})
         try:
             with urllib.request.urlopen(req, timeout=30) as r:
                 status, kind, body = r.status, r.headers.get("Content-Type", ""), r.read()
@@ -99,7 +99,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8787)
-    ap.add_argument("--live", action="store_true", help="read missing tiles, wind and webcams from the live site")
+    ap.add_argument("--live", nargs="?", const=LIVE, metavar="SITE", help="read missing tiles, wind and webcams from the live site (or from SITE, such as a branch preview)")
     args = ap.parse_args()
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     srv.live = args.live

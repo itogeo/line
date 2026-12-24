@@ -174,17 +174,40 @@ export default {
         }
       }
 
+      // When webcam pictures were taken: ?u=<picture address>, ?faa=<camera id>, up to 20 together.
+      // The camera hosts send the file's own time, which a page can't read across sites.
+      if (effectivePath === '/api/camtimes') {
+        const hosts = ['mt.cdn.iteris-atis.com', 'webcam-images.s3-us-west-1.amazonaws.com', 'www.nps.gov', 'mediaassets.kbzk.com'];
+        const iso = t => { const d = new Date(t || NaN); return isNaN(d) ? null : d.toISOString(); };
+        const asked = [...url.searchParams].filter(([k]) => k === 'u' || k === 'faa').slice(0, 20);
+        const times = {};
+        await Promise.all(asked.map(async ([k, v]) => {
+          times[v] = null;
+          try {
+            if (k === 'faa') { times[v] = iso((await faaImages(v, 1))[0]?.imageDatetime); return; }
+            const u = new URL(v);
+            if (u.protocol !== 'https:' || !hosts.includes(u.hostname)) return;
+            const r = await fetch(u, { method: 'HEAD', redirect: 'manual', headers: { 'User-Agent': 'snowline-webcam/1.0' } });
+            if (r.ok) times[v] = iso(r.headers.get('Last-Modified'));
+          } catch (e) { /* no time for this one */ }
+        }));
+        return new Response(JSON.stringify(times), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60' } });
+      }
+
+      // FAA keeps about six hours of pictures for each camera, oldest first here.
+      if (effectivePath === '/api/faahistory') {
+        const list = (await faaImages(url.searchParams.get('id'), 60).catch(() => []))
+          .map(i => ({ t: i.imageDatetime, u: i.imageUri })).sort((a, b) => a.t < b.t ? -1 : 1);
+        return new Response(JSON.stringify(list), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60' } });
+      }
+
       // FAA WeatherCams: newest image for one camera. The API needs a
       // weathercams.faa.gov Referer (browsers can't set it); the image host
       // doesn't, so redirect the <img> straight to the image.
       if (effectivePath === '/api/faacam' && /^\d+$/.test(url.searchParams.get('id') || '')) {
         try {
-          const r = await fetch('https://weathercams.faa.gov/api/cameras/' + url.searchParams.get('id') + '/images/last/1', {
-            headers: { 'Referer': 'https://weathercams.faa.gov/', 'User-Agent': 'Mozilla/5.0 (compatible; SnowlineCam/1.0)' },
-          });
-          if (!r.ok) return new Response('FAA API ' + r.status, { status: 502 });
-          const img = (await r.json())?.payload?.[0]?.imageUri;
-          if (!img || !img.startsWith('https://images.wcams-static.faa.gov/')) return new Response('No image', { status: 404 });
+          const img = (await faaImages(url.searchParams.get('id'), 1))[0]?.imageUri;
+          if (!img) return new Response('No image', { status: 404 });
           return new Response(null, { status: 302, headers: { 'Location': img, 'Cache-Control': 'public, max-age=120' } });
         } catch (e) {
           return new Response('FAA error', { status: 502 });
@@ -608,3 +631,13 @@ export default {
     return env.ASSETS.fetch(request);
   },
 };
+
+/** The newest pictures of one FAA camera. */
+async function faaImages(id, count) {
+  if (!/^\d+$/.test(id || '')) return [];
+  const r = await fetch(`https://weathercams.faa.gov/api/cameras/${id}/images/last/${count}`, {
+    headers: { 'Referer': 'https://weathercams.faa.gov/', 'User-Agent': 'Mozilla/5.0 (compatible; SnowlineCam/1.0)' },
+  });
+  if (!r.ok) throw new Error('FAA API ' + r.status);
+  return ((await r.json())?.payload || []).filter(i => i.imageUri?.startsWith('https://images.wcams-static.faa.gov/'));
+}
