@@ -50,18 +50,21 @@ jobs:
         run: python snowline/pipeline/build_sat_availability.py
 
       - name: 2. Refresh SNOTEL season-wide history
-        run: python snowline/pipeline/build_snotel_season.py
+        # On failure the passes below are still saved and mapped; step 5 fails
+        # the job if the SNOTEL file is older than 36 h.
+        run: timeout 240 python snowline/pipeline/build_snotel_season.py || echo "::error::SNOTEL season fetch failed; kept the previous file"
         env:
           GDAL_HTTP_UNSAFESSL: 'YES'
 
       - name: 2a. Valley snow depth (Montana Mesonet)
-        # A Mesonet outage keeps yesterday's file and shows as an error
+        # `timeout` caps it: in Nov-Dec 2026 this step alone used up the job's 15
+        # minutes on most days, so nothing was saved. A Mesonet outage keeps yesterday's file and shows as an error
         # annotation, without blocking the SNOTEL commit below.
-        run: python snowline/pipeline/fetch_mesonet_snow.py || echo "::error::Mesonet snow depth fetch failed; kept the previous mesonet_snow.json"
+        run: timeout 180 python snowline/pipeline/fetch_mesonet_snow.py || echo "::error::Mesonet snow depth fetch failed; kept the previous mesonet_snow.json"
 
       - name: 2a2. SNOTEL 20-year depth medians for any new station
         # Usually a no-op; refetches only when a station in the area hasn't been checked.
-        run: python snowline/pipeline/build_snotel_normals.py --if-missing || echo "::error::SNOTEL normals update failed; kept the previous snotel_normals.json"
+        run: timeout 120 python snowline/pipeline/build_snotel_normals.py --if-missing || echo "::error::SNOTEL normals update failed; kept the previous snotel_normals.json"
 
       - name: 2b. Rebuild snow timeline (Mondays or manual)
         run: |
@@ -81,11 +84,13 @@ jobs:
           else
             git commit -m "Daily: $(date -u +%Y-%m-%d) — satellite passes + snotel_season"
             for i in 1 2 3; do
-              git pull --rebase origin main && git push && break
+              git pull --rebase origin main && git push && exit 0
               echo "Push attempt $i failed, retrying in 10s..."
+              git rebase --abort 2>/dev/null || true
               sleep 10
-              git pull --rebase origin main || git rebase --abort
             done
+            echo "::error::Could not push after 3 attempts"
+            exit 1
           fi
 
       - name: 4. Trigger imagery if new clear pass detected

@@ -119,6 +119,11 @@ def main():
             detail = f"{len(d.get('stations', []))} stations, generated {d.get('generated_at')}"
         check(f"data/{name}", ok, detail)
 
+    # Kept from the day before when the Mesonet is down, so allow a few days.
+    st, d, _ = get(f"{B}/data/mesonet_snow.json", True)
+    ga = d.get("generated") if st == 200 and isinstance(d, dict) else None
+    check("data/mesonet_snow.json (<4 days)", bool(ga) and age_days(ga) < 4, f"HTTP {st}, generated {ga}")
+
     width = max(len(n) for _, n, _ in results)
     for ok, n, d in results:
         print(f"{'PASS' if ok else 'FAIL'}  {n.ljust(width)}  {d}")
