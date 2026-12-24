@@ -160,7 +160,7 @@ export default {
           return new Response('Forbidden', { status: 403 });
         }
         try {
-          const imgResp = await fetch(imgUrl, { headers: { 'User-Agent': 'snowline-webcam/1.0' }, cf: { cacheEverything: true, cacheTtl: 60 } });
+          const imgResp = await fetch(thisMinute(imgUrl), { headers: { 'User-Agent': 'snowline-webcam/1.0' } });
           const body = await imgResp.arrayBuffer();
           return new Response(body, {
             headers: {
@@ -187,7 +187,7 @@ export default {
             if (k === 'faa') { times[v] = iso((await faaImages(v, 1))[0]?.imageDatetime); return; }
             const u = new URL(v);
             if (u.protocol !== 'https:' || !hosts.includes(u.hostname)) return;
-            const r = await fetch(u, { method: 'HEAD', redirect: 'manual', headers: { 'User-Agent': 'snowline-webcam/1.0' }, cf: { cacheEverything: true, cacheTtl: 60 } });
+            const r = await fetch(thisMinute(u), { method: 'HEAD', redirect: 'manual', headers: { 'User-Agent': 'snowline-webcam/1.0' } });
             if (r.ok) times[v] = iso(r.headers.get('Last-Modified'));
           } catch (e) { /* no time for this one */ }
         }));
@@ -631,6 +631,13 @@ export default {
     return env.ASSETS.fetch(request);
   },
 };
+
+/** A webcam address with the minute added. Cloudflare's cache otherwise held some pictures for over an hour. */
+function thisMinute(address) {
+  const u = new URL(address);
+  u.searchParams.set('t', Math.floor(Date.now() / 60000));
+  return u;
+}
 
 /** The newest pictures of one FAA camera. */
 async function faaImages(id, count) {
