@@ -30,11 +30,11 @@ export function chart48(s, width = 340, height = 140) {
   const top = Math.max(20, Math.ceil(Math.max(...sm.rows.map(o => Math.max(o[1] || 0, o[2] || 0))) / 10) * 10);
   const x = t => L + (Date.parse(t) - t0) / (t1 - t0) * (width - L - R), y = v => T + (1 - v / top) * (height - T - B);
   const line = i => sm.rows.filter(o => o[i] != null).map((o, k) => `${k ? 'L' : 'M'}${x(o[0]).toFixed(1)},${y(o[i]).toFixed(1)}`).join('');
-  return `<svg class="chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Wind, last 48 hours">
+  return `<figure><svg class="chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Wind, last 48 hours">
     ${[0, top / 2, top].map(v => `<line x1="${L}" x2="${width - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 5}" y="${y(v) + 4}" text-anchor="end">${Math.round(v)}</text>`).join('')}
     ${[36, 24, 12].map(h => { const t = new Date(t1 - h * HOUR).toISOString(); return `<text x="${x(t)}" y="${height - 5}" text-anchor="middle">${fmtHour(t)}</text>`; }).join('')}
     <path d="${line(2)}" fill="none" stroke="#d2601a" stroke-width="1.5" opacity=".6"/><path d="${line(1)}" fill="none" stroke="var(--ink)" stroke-width="2"/></svg>
-    <div class="key"><span><span class="sw" style="background:var(--ink);height:3px"></span>Speed, mph</span><span><span class="sw" style="background:#d2601a;height:3px"></span>Gusts</span></div>`;
+    <div class="key"><span><span class="sw" style="background:var(--ink);height:3px"></span>Speed, mph</span><span><span class="sw" style="background:#d2601a;height:3px"></span>Gusts</span></div></figure>`;
 }
 
 /** A downwind arrow the map can recolour. Tip up; rotate by direction + 180. */

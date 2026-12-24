@@ -68,7 +68,9 @@ async function bytes(url, signal) {
 /** Paint images into a canvas showing `bounds`. onStep runs after each image, so the map fills in as it goes.
  *  `recolor(pixels, x, y, width)` can change what was just painted. Returns the number of images that failed. */
 export async function paint(canvas, images, bounds, { smooth = true, recolor, onStep, signal } = {}) {
-  const ctx = canvas.getContext('2d', { willReadFrequently: !!recolor });
+  // willReadFrequently keeps the canvas off the GPU. Painted on the GPU, Chrome held on to
+  // every decoded photo: +50 MB for each day viewed (measured 2026-12-24).
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   const wanted = images.filter(i => overlap(i.bounds, bounds));
   let failed = 0;
   for (const im of wanted) {
@@ -115,7 +117,7 @@ export function snowColors(d, x0, y0, w) {
     const a = d[i + 3];
     if (a === 0) continue;
     if (a > 180) { d[i] = 22; d[i + 1] = 115; d[i + 2] = 209; d[i + 3] = 190; }                       // snow
-    else if (a > 140 || (a > 80 && a < 110)) { d[i] = 150; d[i + 1] = 155; d[i + 2] = 163; d[i + 3] = 165; }  // cloud
+    else if (a > 140 || (a > 80 && a < 110)) { d[i] = 170; d[i + 1] = 174; d[i + 2] = 181; d[i + 3] = 200; }  // cloud
     else {                                                                                             // not seen
       const on = (x0 + n % w + y0 + (n / w | 0)) % 12 < 2;
       d[i] = 110; d[i + 1] = 115; d[i + 2] = 122; d[i + 3] = on ? 130 : 28;

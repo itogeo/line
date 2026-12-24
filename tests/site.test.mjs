@@ -1,0 +1,94 @@
+// The site's rules: node --test tests/*.test.mjs   (no install, no network)
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const A = '../snowline/site/app/';
+const D = await import(A + 'dates.js'), S = await import(A + 'snow.js'), I = await import(A + 'imagery.js'), W = await import(A + 'wind.js');
+const site = new URL('../snowline/site/', import.meta.url);
+const json = p => JSON.parse(readFileSync(new URL(p, site)));
+
+test('seasons run October to May', () => {
+  assert.deepEqual(D.seasonOf('2026-10-01'), { year: 2026, label: '2026–27', start: '2026-10-01', end: '2027-05-31' });
+  assert.equal(D.seasonOf('2027-05-31').year, 2026);
+  assert.equal(D.seasonOf('2026-09-30').year, 2025);
+  assert.equal(D.seasonMonths(D.seasonOf('2026-12-01')).join().slice(0, 32), '2026-10-01,2026-11-01,2026-12-01');
+  assert.equal(D.seasonMonths(D.seasonOf('2026-12-01')).at(-1), '2027-05-01');
+});
+test('today is the day in Montana', () => assert.equal(D.today(new Date('2026-12-25T05:00:00Z')), '2026-12-24'));
+test('ages in plain words', () => {
+  assert.equal(D.ago('2026-12-24', '2026-12-24'), 'today');
+  assert.equal(D.ago('2026-12-23', '2026-12-24'), 'yesterday');
+  assert.equal(D.ago('2026-12-22', '2026-12-24'), '2 days ago');
+});
+
+const hist = (...v) => v.map(([date, depth_in]) => ({ date, depth_in }));
+test('a reading is never from the future, never empty, never too old', () => {
+  const h = hist(['2026-12-10', 5], ['2026-12-12', null], ['2026-12-20', 9]);
+  assert.equal(S.readingAt(h, '2026-12-13').depth_in, 5);
+  assert.equal(S.readingAt(h, '2026-12-19'), null);
+  assert.equal(S.readingAt(h, '2026-12-20').depth_in, 9);
+  assert.equal(S.readingAt([], '2026-12-20'), null);
+});
+test('weekly change compares the same stations on both days', () => {
+  const st = [{ id: 'a', history: hist(['2026-12-13', 10], ['2026-12-20', 14]) }, { id: 'b', history: hist(['2026-12-20', 50]) }];
+  const r = S.regionDepth(st, '2026-12-20');
+  assert.equal(r.depth, 32); assert.equal(r.change7, 4); assert.equal(r.pctUsual, null);
+});
+test('percent of usual is hidden while the median is near zero', () => {
+  const st = [{ id: 'a', history: hist(['2026-12-20', 10]) }], n = m => ({ normals: { a: { '12-20': { median: m } } } });
+  assert.equal(S.regionDepth(st, '2026-12-20', n(20)).pctUsual, 50);
+  assert.equal(S.regionDepth(st, '2026-12-20', n(1)).pctUsual, null);
+});
+test('passes repeat every 10 days', () => {
+  const rows = [{ dt: '2026-12-15', aoi_cover_pct: 80 }, { dt: '2026-12-22', aoi_cover_pct: 100 }, { dt: '2026-12-16', aoi_cover_pct: 2 }];
+  assert.deepEqual(S.nextPasses(rows, '2026-12-24').map(p => [p.date, p.pct]), [['2026-12-25', 80], ['2027-01-01', 100], ['2027-01-04', 80]]);
+});
+test('every published map can be drawn', () => {
+  for (const d of json('data_10m/dates.json').dates) {
+    const m = json(`data_10m/${d}/snowline.json`), l = S.layersFor(m);
+    assert.ok(l.snow.length, d);
+    for (const f of [...l.snow, ...l.photo]) assert.ok(f.url.endsWith('.webp') && f.bounds.east > f.bounds.west, d);
+    if (S.canFill(m)) assert.ok(S.layersFor(m, true).snow.every(f => /latest_/.test(f.url)), d);
+  }
+});
+test('only snow is painted blue', () => {
+  const px = new Uint8ClampedArray([100, 210, 255, 200, 0, 0, 0, 0, 100, 100, 110, 160, 0, 0, 0, 60]);
+  I.snowColors(px, 0, 0, 4);
+  assert.ok(px[2] > px[0] * 3);                          // snow is blue
+  assert.equal(px[7], 0);                                // ground stays clear
+  assert.ok(Math.abs(px[8] - px[10]) < 20);              // cloud is grey
+  assert.ok(px[15] > 0);                                 // unseen is marked, never left looking like bare ground
+});
+
+const area = { west: -112.6, south: 44.55, east: -109, north: 46.35 };
+test('image rows land on their true latitude', () => {
+  const img = { width: 4000, height: 3000 }, b = { west: -112.6, south: 44.55, east: -111.4, north: 45.45 };
+  const W0 = 3072, H = I.heightFor(area, W0), s = I.strips(img, b, area, W0, H);
+  const yN = I.mercY(area.north), yS = I.mercY(area.south);
+  for (const r of s.rows) {
+    const lat = I.mercLat(yN - r.y / H * (yN - yS)), lonLatRow = (b.north - lat) / 0.9 * 3000;
+    assert.ok(Math.abs(r.sy - Math.max(0, lonLatRow)) < 0.01);
+  }
+  // The old way, straight between the corners, was this far off in the middle:
+  const mid = I.mercLat((I.mercY(b.north) + I.mercY(b.south)) / 2) - 45;
+  assert.ok(Math.abs(mid) * 111000 > 150 && Math.abs(mid) * 111000 < 250);
+});
+test('images meet without a gap or an overlap', () => {
+  const img = { width: 4000, height: 3000 }, H = I.heightFor(area, 1536);
+  const at = (c, r) => I.strips(img, { west: -112.6 + 1.2 * c, east: -111.4 + 1.2 * c, north: 46.35 - 0.9 * r, south: 45.45 - 0.9 * r }, area, 1536, H);
+  assert.equal(at(0, 0).x + at(0, 0).w, at(1, 0).x);
+  assert.equal(at(0, 0).y + at(0, 0).h, at(0, 1).y);
+  assert.equal(at(2, 1).x + at(2, 1).w, 1536); assert.equal(at(2, 1).y + at(2, 1).h, H);
+  assert.equal(I.strips(img, { west: -100, east: -99, north: 46, south: 45 }, area, 1536, H), null);
+});
+test('image size is read from the file header', () => {
+  const b = readFileSync(new URL('data/terrain_classes.webp', site)), m = json('data/terrain_classes.json');
+  assert.deepEqual(I.webpSize(b.buffer.slice(b.byteOffset, b.byteOffset + 40)), { width: m.width, height: m.height });
+});
+test('wind summary finds the strongest gust and where it blew from', () => {
+  const now = Date.parse('2026-12-24T12:00Z');
+  const s = { obs: [['2026-12-20T00:00Z', 60, 90, 90], ['2026-12-24T10:00Z', 10, 30, 270], ['2026-12-24T11:00Z', 12, null, 270]] };
+  const r = W.summary(s, 48, now);
+  assert.equal(r.gust.mph, 30); assert.equal(r.from, 'west'); assert.equal(r.rows.length, 2);
+  assert.equal(W.summary({ obs: [] }, 48, now), null);
+});

@@ -1,5 +1,5 @@
 // The map page. Data rules are in snow.js, painting in imagery.js; this file connects them to the page.
-import { createMap, ready, AREA } from './basemap.js';
+import { createMap, ready, AREA, SHADE } from './basemap.js';
 import { ImageLayer, snowColors, alphaAt, overlap } from './imagery.js';
 import { today, seasonOf, seasonMonths, seasonDays, daysBetween, fmtDay, fmtShort, fmtFull, ago } from './dates.js';
 import { CLASS_OF_ALPHA, layersFor, canFill, cover, isSnotel, readingAt, regionDepth, nextPasses, inside, miles, feet, data, mapMeta, snotelSeason } from './snow.js';
@@ -35,7 +35,7 @@ const map = createMap('map', at.length === 3 && at.every(Number.isFinite) ? { ce
 map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
 map.touchZoomRotate.enableRotation();
 map.on('moveend', e => { if (!e.originalEvent && !S.date) return; const c = map.getCenter(); remember({ map: `${map.getZoom().toFixed(2)}/${c.lat.toFixed(4)}/${c.lng.toFixed(4)}` }); });
-const snowLayer = new ImageLayer(map, 'snow', { smooth: false, recolor: snowColors, opacity: 0.9, before: 'shade' });
+const snowLayer = new ImageLayer(map, 'snow', { smooth: false, recolor: snowColors, opacity: 0.88, before: 'shade' });
 const photoLayer = new ImageLayer(map, 'photo', { before: 'shade' });
 
 /** The part of the map the panel doesn't cover. */
@@ -65,7 +65,7 @@ async function paintMap(mine = ++turn) {
   const photo = S.photo && files.photo.length;
   if (photo && S.fill && canFill(S.meta)) files.photo = await stackedPhotos();
   if (mine !== turn) return;
-  map.setPaintProperty('shade', 'raster-opacity', photo ? 0 : 0.75);   // the photo has its own shadows
+  map.setPaintProperty('shade', 'raster-opacity', photo ? 0.3 : SHADE);   // a photo has its own shadows, but fresh snow is flat white
   const [show, hide] = photo ? [photoLayer, snowLayer] : [snowLayer, photoLayer];
   hide.show(null);
   await show.show(photo ? files.photo : files.snow);
@@ -90,17 +90,17 @@ function busy(text, retry) {
 function renderDay() {
   const i = S.dates.indexOf(S.date);
   $('day').value = S.date;
-  $('day-name').textContent = S.date.slice(0, 4) === today().slice(0, 4) || seasonOf(S.date).year === seasonOf(today()).year ? fmtDay(S.date) : fmtFull(S.date);
-  $('day-age').textContent = (S.date === newest() ? 'Newest map, ' : '') + ago(S.date);
+  $('day-name').textContent = seasonOf(S.date).year === seasonOf(today()).year ? fmtDay(S.date) : fmtFull(S.date);
+  $('day-age').textContent = S.date === newest() ? `Newest map, ${ago(S.date)}` : seasonOf(S.date).year === seasonOf(today()).year ? ago(S.date) : `${seasonOf(S.date).label} season`;
   $('prev').disabled = i <= 0;
   $('next').disabled = i >= S.dates.length - 1;
   renderStrip();
 }
 function renderAll() {
   const m = S.meta, c = cover(m, S.fill), d = regionDepth(S.stations.filter(isSnotel), stationDay(), S.normals);
-  const seen = c.seen != null && c.seen < 99 ? `the ${Math.round(c.seen)}% of the area it could see` : 'the whole area';
+  const part = c.seen != null && c.seen < 99 ? ` the satellite could see (${Math.round(c.seen)}% of the area)` : '';
   $('headline').innerHTML = [
-    c.snow != null ? `The satellite saw snow on <b>${Math.round(c.snow)}%</b> of ${seen}.` : '',
+    c.snow != null ? `Snow on <b>${Math.round(c.snow)}%</b> of the ground${part}.` : '',
     d.n >= 5 ? `Snow stations average <b>${inches(d.depth)}</b> deep` + (d.change7 != null && Math.round(d.change7) ? `, <span class="${d.change7 > 0 ? 'up' : 'down'}">${d.change7 > 0 ? 'up' : 'down'} ${inches(Math.abs(d.change7))} in a week</span>` : '') + '.' : '',
   ].join(' ');
   const hasPhoto = layersFor(m).photo.length > 0;
@@ -120,7 +120,7 @@ function renderFacts(d) {
   const next = S.date === newest() ? nextPasses(S.passes, today()) : [];
   const row = (k, v) => `<div class="row"><span>${k}</span><span>${v}</span></div>`;
   $('facts').innerHTML = [
-    t?.snowline_m ? row('Snow line', `<a href="/snow/terrain.html#date=${S.date}">about ${feet(t.snowline_m)}</a>`) : row('By elevation', `<a href="/snow/terrain.html#date=${S.date}">Where the snow is</a>`),
+    t?.snowline_m ? row('Snow line', `<a href="/snow/terrain.html#date=${S.date}">about ${feet(t.snowline_m)}</a>`) : row('Snow by elevation', `<a href="/snow/terrain.html#date=${S.date}">See the chart</a>`),
     d.pctUsual != null ? row('Snow depth against usual', `${d.pctUsual}% of the 20-year median`) : '',
     a?.evaluated ? row('Checked at snow stations', `${a.agree} of ${a.evaluated} match`) : '',
     next.length ? row('Next satellite pass', `${fmtDay(next[0].date)}, about ${next[0].pct}% of the area`) : '',

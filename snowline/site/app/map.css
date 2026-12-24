@@ -8,6 +8,7 @@
 #home, #detail { min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 16px; }
 #peek { display: grid; gap: 12px; }
 #more { display: grid; gap: 20px; padding-top: 18px; }
+.map-page .chip { padding: 0 12px; }
 .block { display: grid; gap: 10px; }
 .block h2, .head h2 { font-size: 15px; }
 .head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
@@ -47,9 +48,8 @@
 .cam { display: grid; gap: 5px; } .cam img { width: 100%; border-radius: var(--r-s); background: #e9e8e3; display: block; min-height: 90px; } .cam-live { display: grid; place-items: center; min-height: 90px; border-radius: var(--r-s); background: var(--snow-soft); font-weight: 600; }
 
 #busy { position: absolute; z-index: 4; top: 12px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 9px; padding: 8px 15px 8px 11px; background: var(--card); border-radius: 99px; box-shadow: var(--shadow); font-size: 14px; font-weight: 600; white-space: nowrap; }
-#busy i { width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid var(--snow-soft); border-top-color: var(--snow); animation: spin .8s linear infinite; }
-#busy.failed i { display: none; } #busy button { border: 0; background: none; color: var(--snow); font-weight: 650; min-height: 32px; }
-@keyframes spin { to { transform: rotate(1turn); } }
+#busy .ito { margin: -4px 0; }
+#busy.failed .ito { display: none; } #busy button { border: 0; background: none; color: var(--snow); font-weight: 650; min-height: 32px; }
 
 dialog { border: 0; border-radius: var(--r); padding: 20px; width: min(440px, calc(100vw - 32px)); box-shadow: var(--shadow); color: var(--ink); } dialog::backdrop { background: rgba(27,37,48,.4); }
 dialog form { display: grid; gap: 12px; } dialog textarea { width: 100%; padding: 12px; border: 1px solid var(--line-strong); border-radius: var(--r-s); font-size: 16px; resize: vertical; }

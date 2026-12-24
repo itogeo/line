@@ -4,6 +4,8 @@
 export const AREA = { west: -112.6, south: 44.55, east: -109.0, north: 46.35 };   // lib/aoi.py
 const FONT = ['Noto Sans Regular'], BOLD = ['Noto Sans Bold'];
 const zoom = (...stops) => ['interpolate', ['linear'], ['zoom'], ...stops];
+/** Lidar shading: full from afar, lighter up close where it is already detailed. */
+export const SHADE = zoom(8.5, 1, 12, 0.6);
 const halo = { 'text-halo-color': 'rgba(255,255,255,.92)', 'text-halo-width': 1.6 };
 const cls = (...c) => ['in', ['get', 'class'], ['literal', c]];
 const name = ['coalesce', ['get', 'name:en'], ['get', 'name']];
@@ -26,7 +28,7 @@ function style() {
       { id: 'relief', type: 'hillshade', source: 'dem', paint: { 'hillshade-exaggeration': 0.35, 'hillshade-shadow-color': '#7d8289', 'hillshade-highlight-color': '#ffffff', 'hillshade-accent-color': '#a9adb2' } },
       { id: 'water', type: 'fill', source: 'osm', 'source-layer': 'water', paint: { 'fill-color': '#c4d6e0' } },
       // Pages put imagery below this layer; the shading then falls on the snow too.
-      { id: 'shade', type: 'raster', source: 'shade', paint: { 'raster-opacity': 0.75, 'raster-fade-duration': 0 } },
+      { id: 'shade', type: 'raster', source: 'shade', paint: { 'raster-opacity': SHADE, 'raster-fade-duration': 0 } },
       { id: 'river', type: 'line', source: 'osm', 'source-layer': 'waterway', filter: cls('river'), paint: { 'line-color': '#8fb2c6', 'line-width': zoom(7, 0.7, 12, 2) } },
       { id: 'border', type: 'line', source: 'osm', 'source-layer': 'boundary', filter: ['<=', ['get', 'admin_level'], 4], paint: { 'line-color': '#6d7278', 'line-width': 1, 'line-dasharray': [4, 3] } },
       { id: 'road-small', type: 'line', source: 'osm', 'source-layer': 'transportation', minzoom: 11, filter: cls('minor', 'tertiary', 'track', 'service'), paint: { 'line-color': '#77736a', 'line-opacity': 0.55, 'line-width': zoom(11, 0.5, 15, 2) } },
@@ -53,8 +55,12 @@ export function createMap(container, opts = {}) {
   });
   map.styled = new Promise(ok => map.once('style.load', ok));
   map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
-  // The credit line opens itself on wide maps and would cover the corner; one tap opens it.
-  map.once('load', () => map.getContainer().querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));
+  // The credit line keeps opening itself. On small maps it stays folded behind its (i) until tapped.
+  let tapped = false;
+  const credit = map.getContainer().querySelector('.maplibregl-ctrl-attrib');
+  credit?.addEventListener('pointerdown', () => tapped = true);
+  const fold = () => { if (!tapped && map.getContainer().clientWidth < 700) credit?.classList.remove('maplibregl-compact-show'); };
+  map.on('sourcedata', fold); map.on('idle', fold);
   if (location.hostname === 'localhost') window.__map = map;
   return map;
 }
