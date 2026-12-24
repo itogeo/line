@@ -1,4 +1,4 @@
-// Snowline webcams, shared by the map (index.html) and the Webcams page.
+// Snowline webcams, shared by the map and the Webcams page.
 //
 // Montana DOT: MDT's own camera API (app.mdt.mt.gov) blocks requests from
 // Cloudflare, so the old /api/mdtcam proxy failed. The Montana 511 site serves
@@ -13,7 +13,7 @@
 // and redirects to it. Sites with no current image were left out (2026-10-14).
 
 // bearing = degrees clockwise from north (direction camera is pointing)
-const WEBCAMS = [
+export const WEBCAMS = [
   // ── Bozeman Area ──────────────────────────────────────────────────
   { name: 'KBZK — Bozeman Stadium',       lat: 45.6655, lon: -111.0620, bearing:   0, type: 'proxy',  src: 'https://mediaassets.kbzk.com/kbzk/bozemanStadium.jpg', link: 'https://www.kbzk.com/weather/weather-cameras-travel-watch', group: 'Bozeman Area' },
   { name: 'BZN Airport — Taxiway F Live', lat: 45.7775, lon: -111.1527, bearing:  45, type: 'iframe', src: 'https://video.nest.com/embedded/live/6Bfv8C4CVw?autoplay=0', link: 'https://video.nest.com/live/6Bfv8C4CVw', group: 'Bozeman Area' },
@@ -123,69 +123,9 @@ const WEBCAMS = [
   { name: 'FAA — Red Lodge Airport (North)', lat: 45.1863, lon: -109.2537, bearing: 340, type: 'faa', src: '13080', link: 'https://weathercams.faa.gov/map/843', group: 'FAA WeatherCams' },
 ];
 
-function camSrc(cam, ts) {
+export function camSrc(cam, ts) {
   if (cam.type === 'img')   return cam.src + '?t=' + ts;
   if (cam.type === 'proxy') return '/snow/api/camproxy?url=' + encodeURIComponent(cam.src) + '&t=' + ts;
   if (cam.type === 'faa')   return '/snow/api/faacam?id=' + cam.src + '&t=' + ts;
   return '';
-}
-
-// Viewshed fan icon (tip = camera, fan = direction it points) and a plain
-// dot for cameras without a bearing. Call once per map before adding layers.
-function addCamIcons(map) {
-// ── Viewshed icon: tip at bottom-center, fan extends upward (= bearing 0°)
-  // icon-anchor:'bottom' pins the tip to the map coordinate; icon-rotate sweeps the fan.
-  const W = 48, H = 52;
-  const offscreen = document.createElement('canvas');
-  offscreen.width = W; offscreen.height = H;
-  const ctx = offscreen.getContext('2d');
-  ctx.clearRect(0, 0, W, H);
-
-  const tipX = W / 2, tipY = H - 5;
-  const fov  = Math.PI / 2.8; // ~64° field of view
-  const len  = H - 10;
-
-  // Fan fill
-  ctx.beginPath();
-  ctx.moveTo(tipX, tipY);
-  const a1 = -Math.PI / 2 - fov / 2;
-  const a2 = -Math.PI / 2 + fov / 2;
-  ctx.arc(tipX, tipY, len, a1, a2);
-  ctx.closePath();
-  ctx.fillStyle = 'rgba(102, 187, 106, 0.30)';
-  ctx.fill();
-
-  // Fan outline edges only (no arc stroke — cleaner)
-  ctx.beginPath();
-  ctx.moveTo(tipX + Math.cos(a1) * len, tipY + Math.sin(a1) * len);
-  ctx.lineTo(tipX, tipY);
-  ctx.lineTo(tipX + Math.cos(a2) * len, tipY + Math.sin(a2) * len);
-  ctx.strokeStyle = 'rgba(102, 187, 106, 0.85)';
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-
-  // Solid dot at tip (camera position)
-  ctx.beginPath();
-  ctx.arc(tipX, tipY, 4.5, 0, Math.PI * 2);
-  ctx.fillStyle = '#43A047';
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(0,0,0,0.45)';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  map.addImage('cam-viewshed', ctx.getImageData(0, 0, W, H));
-
-  // Fallback dot-only icon for cams without bearing
-  const dW = 16, dH = 16;
-  const dc = document.createElement('canvas');
-  dc.width = dW; dc.height = dH;
-  const dctx = dc.getContext('2d');
-  dctx.beginPath();
-  dctx.arc(dW / 2, dH / 2, 5.5, 0, Math.PI * 2);
-  dctx.fillStyle = '#43A047';
-  dctx.fill();
-  dctx.strokeStyle = 'rgba(0,0,0,0.4)';
-  dctx.lineWidth = 1;
-  dctx.stroke();
-  map.addImage('cam-dot', dctx.getImageData(0, 0, dW, dH));
 }
