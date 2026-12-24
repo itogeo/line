@@ -66,7 +66,8 @@ async function sampleSnow(meta) {
   const files = layersFor(meta).snow;
   const ctx = WORK.getContext('2d', { willReadFrequently: true });
   ctx.clearRect(0, 0, W2, H2);
-  await paint(WORK, files, GRID, { smooth: false });
+  // A part that didn't load is blank, and blank reads as bare ground. No numbers beat wrong ones.
+  if (await paint(WORK, files, GRID, { smooth: false })) return null;
   const a = ctx.getImageData(0, 0, W2, H2).data;
   // Cells under a tile: alpha 0 under a tile is bare ground, outside every tile it is no data.
   const cover = new Uint8Array(N);
@@ -264,6 +265,7 @@ async function setDate(d) {
   const shown = snowLayer.show(layersFor(meta).snow);
   const cls = await sampleSnow(meta);
   if (mine !== turn) return;
+  if (!cls) { note('Some of the snow map did not load. Pick the pass again to retry.'); return; }
   CLS = cls;
   refresh();
   await shown;

@@ -34,6 +34,12 @@ test('weekly change compares the same stations on both days', () => {
   const r = S.regionDepth(st, '2026-12-20');
   assert.equal(r.depth, 32); assert.equal(r.change7, 4); assert.equal(r.pctUsual, null);
 });
+test('when today has no reading yet, yesterday is compared with its own week', () => {
+  const st = [{ id: 'a', history: hist(['2026-12-16', 24], ['2026-12-17', 25], ['2026-12-23', 36]) }];
+  const n = { normals: { a: { '12-23': { median: 30 }, '12-24': { median: 40 } } } };
+  const r = S.regionDepth(st, '2026-12-24', n);
+  assert.equal(r.change7, 12); assert.equal(r.pctUsual, 120);
+});
 test('percent of usual is hidden while the median is near zero', () => {
   const st = [{ id: 'a', history: hist(['2026-12-20', 10]) }], n = m => ({ normals: { a: { '12-20': { median: m } } } });
   assert.equal(S.regionDepth(st, '2026-12-20', n(20)).pctUsual, 50);

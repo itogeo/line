@@ -178,14 +178,14 @@ function snowCard(r, el) {
     const p = S.RS.dates[prev][S.RANGE], a = pct(r.open_snow_px, r.open_clear_px), b = pct(p.open_snow_px, p.open_clear_px);
     if (a != null && b != null) {
       const d = a - b;
-      change = `<p class="lead-line">Since ${fmtDay(prev)}, snow on open ground ${d >= 0 ? 'rose' : 'fell'} <b class="${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '+' : ''}${d.toFixed(0)} points</b>`
+      change = `<p class="lead-line">Since ${fmtDay(prev)}, snow on open ground ${d >= 0 ? 'rose' : 'fell'} <b class="${d >= 0 ? 'up' : 'down'}">${Math.abs(d).toFixed(0)} points</b>`
         + (p.snowline_m && r.snowline_m ? `, and the snow line moved ${r.snowline_m <= p.snowline_m ? 'down' : 'up'} ${Math.abs(Math.round(toFt(r.snowline_m - p.snowline_m))).toLocaleString('en-US')} ft` : '')
         + '.</p><p class="src">The two passes may not have seen the same parts of the range.</p>';
     }
   }
   const minBand = (S.RS.min_band_px * S.RS.pixel_m2 / 1e6).toFixed(1), minCell = (S.RS.min_cell_px * S.RS.pixel_m2 / 1e6).toFixed(2);
   el.innerHTML = `<p class="src">Each bar is one 100 m band of elevation, top to bottom. Bar = share of open ground (not under trees) with snow. `
-    + `<span class="dot" style="background:#1d7440"></span>forest, where trees hide the snow, reads low. Dashed line: the snow line.</p>`
+    + `<span class="dot" style="background:#1d7440"></span>forest, where trees hide the snow, reads low. A dashed line marks the snow line, when there is one.</p>`
     + svg
     + `${change}`
     + `<p class="sub-head">Snow line by slope direction</p>`

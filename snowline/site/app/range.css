@@ -5,7 +5,7 @@
 .pick > span { font-size: var(--t-s); color: var(--ink-2); font-weight: 600; }
 
 /* Overview: every range as a tappable row */
-.range-rows { display: grid; gap: 10px; }
+.range-rows { display: grid; gap: 10px; margin: 14px 0; }
 .range-row { display: grid; gap: 6px; min-height: 44px; padding: 16px 18px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); color: var(--ink); text-decoration: none; }
 .range-row:hover { border-color: var(--line-strong); }
 .range-row-name { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: var(--t-l); font-weight: 650; }
@@ -27,7 +27,7 @@
 
 /* Cards */
 .range-grid { display: grid; gap: 18px; }
-.range-main { display: grid; gap: 4px; align-content: start; }
+.range-main { display: grid; gap: 10px; align-content: start; }
 .range-cards { display: grid; gap: 16px; align-content: start; min-width: 0; }
 .lead-line { font-size: 16px; line-height: 1.5; }
 .lead-line b { font-weight: 650; }

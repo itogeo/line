@@ -43,9 +43,9 @@ export function regionDepth(stations, day, normals) {
     const a = readingAt(s.history, day, 2);
     if (!a) continue;
     now.push(a.depth_in);
-    const b = readingAt(s.history, addDays(day, -7), 2);
+    const b = readingAt(s.history, addDays(a.date, -7), 2);   // from the reading's own day: today's often isn't in yet
     if (b) change.push(a.depth_in - b.depth_in);
-    const med = normals?.normals?.[s.id]?.[day.slice(5)]?.median;
+    const med = normals?.normals?.[s.id]?.[a.date.slice(5)]?.median;
     if (med != null) { have += a.depth_in; usual += med; withUsual++; }
   }
   const mean = v => v.reduce((a, b) => a + b, 0) / v.length;
