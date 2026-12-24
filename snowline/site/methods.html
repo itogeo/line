@@ -2,210 +2,222 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Snowline Methods</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How the snow map is made: Snowline</title>
+<meta name="description" content="How Snowline turns free Sentinel-2 satellite pictures into a daily snow map of southwest Montana, how it is checked against ground stations, and what it cannot see.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:title" content="How the snow map is made: Snowline">
+<meta property="og:description" content="How Snowline turns free satellite pictures into a daily snow map, how it is checked against ground stations, and what it cannot see.">
+<meta property="og:url" content="https://line.itogeospatial.com/snow/methods.html">
+<meta property="og:image" content="https://line.itogeospatial.com/snow/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/snow/img/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" href="/snow/img/favicon-32.png">
 <link rel="apple-touch-icon" href="/snow/img/apple-touch-icon.png">
-<script src="/snow/ito-loader.js"></script>
-<meta name="description" content="How Snowline turns free Sentinel-2 imagery into a snow map of SW Montana, how it is checked against SNOTEL, and where it goes wrong.">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&display=swap" rel="stylesheet">
-<style>
-  :root { --bg:#0b0f1a; --panel:#111827; --border:rgba(79,195,247,0.14); --accent:#4FC3F7; --text:#e0e4ec; --text-muted:#9aa6b8; --text-dim:#6f7b8f; --mono:'JetBrains Mono',monospace; --sans:'DM Sans',-apple-system,sans-serif; }
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family:var(--sans); background:var(--bg); color:var(--text); line-height:1.65; }
-  a { color:var(--accent); }
-  .top-nav { height:44px; background:rgba(11,15,26,0.97); border-bottom:1px solid var(--border); display:flex; align-items:center; padding:0 20px; gap:10px; position:sticky; top:0; z-index:20; overflow-x:auto; }
-  .nav-brand { font-size:12px; font-weight:500; color:var(--text-muted); letter-spacing:0.05em; }
-  .nav-sep { color:var(--text-dim); font-size:12px; }
-  .nav-links { display:flex; gap:2px; margin-left:8px; }
-  .nav-links a { font-family:var(--mono); font-size:10px; font-weight:600; padding:4px 10px; border-radius:4px; text-decoration:none; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.8px; white-space:nowrap; }
-  .nav-links a:hover { background:rgba(79,195,247,0.08); color:var(--accent); }
-  .nav-links a.active { background:rgba(79,195,247,0.12); color:var(--accent); }
-  main { max-width:760px; margin:0 auto; padding:32px 20px 80px; }
-  h1 { font-family:var(--mono); font-size:28px; color:var(--accent); letter-spacing:0.5px; }
-  .lede { color:var(--text-muted); font-size:16px; margin:6px 0 28px; }
-  h2 { font-family:var(--mono); font-size:15px; color:var(--accent); text-transform:uppercase; letter-spacing:1px; margin:36px 0 10px; }
-  h3 { font-size:15px; margin:18px 0 4px; }
-  p, li { font-size:15px; color:var(--text); }
-  p + p { margin-top:10px; }
-  ul, ol { padding-left:20px; margin:8px 0; }
-  li + li { margin-top:6px; }
-  code { font-family:var(--mono); font-size:12.5px; background:rgba(255,255,255,0.05); padding:1px 5px; border-radius:3px; }
-  pre { font-family:var(--mono); font-size:12px; background:rgba(0,0,0,0.35); border:1px solid var(--border); border-radius:6px; padding:12px; overflow-x:auto; margin:10px 0; line-height:1.55; }
-  .callout { border-left:3px solid #FFB74D; background:rgba(255,183,77,0.07); padding:12px 14px; border-radius:0 6px 6px 0; margin:16px 0; }
-  .callout strong { color:#FFB74D; }
-  table { width:100%; border-collapse:collapse; font-size:13px; margin:10px 0; }
-  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid rgba(255,255,255,0.06); vertical-align:top; }
-  th { font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:1px; color:var(--accent); }
-  td.num { text-align:right; font-variant-numeric:tabular-nums; }
-  .sw { display:inline-block; width:12px; height:12px; border-radius:2px; vertical-align:-1px; margin-right:6px; }
-  .stat { font-family:var(--mono); font-size:30px; color:var(--accent); font-weight:700; }
-  .muted { color:var(--text-muted); }
-  .toc { font-family:var(--mono); font-size:12px; columns:2; column-gap:24px; margin:0 0 8px; padding-left:18px; }
-  @media (max-width:560px) { .toc { columns:1; } h1 { font-size:23px; } main { padding:24px 16px 60px; } }
-  /* Phones: the page links scroll sideways instead of running off screen. */
-  @media (max-width: 860px) { .top-nav { overflow-x: auto; scrollbar-width: none; } .top-nav::-webkit-scrollbar { display: none; } .top-nav .nav-links { flex: none; } }
-</style>
+<link rel="stylesheet" href="/snow/app/site.css">
+<link rel="stylesheet" href="/snow/app/data.css">
 </head>
 <body>
-<nav class="top-nav">
-  <span class="nav-brand">itogeospatial</span>
-  <div class="nav-links">
-    <a href="https://line.itogeospatial.com/snow" class="active">Snow Cover</a>
-    <a href="https://line.itogeospatial.com/river">River</a>
-  </div>
-  <span class="nav-sep">/</span>
-  <div class="nav-links">
+<header class="nav">
+  <a class="nav-brand" href="/snow/">Snowline</a>
+  <nav class="nav-links" aria-label="Main">
     <a href="/snow/">Map</a>
     <a href="/snow/range.html">Ranges</a>
-    <a href="/snow/terrain.html">Terrain</a>
     <a href="/snow/webcam.html">Webcams</a>
+    <a href="/snow/methods.html" aria-current="page">About</a>
+  </nav>
+</header>
+
+<main class="page">
+  <h1>How the snow map is made</h1>
+  <nav class="seg" aria-label="About pages">
+    <a href="/snow/methods.html" aria-current="page">How it works</a>
     <a href="/snow/metadata.html">Data</a>
-    <a href="/snow/methods.html" class="active">Methods</a>
-  </div>
-</nav>
-<main>
-  <h1>How Snowline works</h1>
-  <p class="lede">Free satellite imagery in, a snow map of SW Montana out. This page covers every step, how the map is checked against ground stations, and where it goes wrong.</p>
+  </nav>
 
-  <ol class="toc">
-    <li><a href="#area">Area and imagery</a></li>
-    <li><a href="#scenes">Finding the scenes</a></li>
-    <li><a href="#snow">From pixels to snow</a></li>
-    <li><a href="#latest">The latest view</a></li>
-    <li><a href="#check">Checking it against SNOTEL</a></li>
-    <li><a href="#terrain">Lidar terrain</a></li>
-    <li><a href="#fails">Where it goes wrong</a></li>
-    <li><a href="#cadence">How often it updates</a></li>
-    <li><a href="#repro">Reproduce it</a></li>
-    <li><a href="#credits">Credits and licence</a></li>
-  </ol>
+  <p class="lede">Snowline turns free satellite pictures into a map of where the snow is, every day. Here is what it shows, how often it updates, what it cannot see, and how well it matches the ground stations.</p>
 
-  <h2 id="area">Area and imagery</h2>
-  <p>The map covers 112.6°W to 109.0°W and 44.55°N to 46.35°N: the Bozeman area, the Tobacco Root, Ruby, Madison, Gallatin and Crazy ranges, the Absaroka and Beartooth ranges south toward Yellowstone, Cooke City and Red Lodge. That is twelve 110&nbsp;km Sentinel-2 tiles (<code>12TUQ</code> to <code>12TXS</code>).</p>
-  <p><a href="https://sentinels.copernicus.eu/web/sentinel/missions/sentinel-2" target="_blank" rel="noopener">Sentinel-2</a> is the European Space Agency's pair (now trio) of optical satellites. Each one repeats its ground track every 10 days. Together they pass over some part of the area most days, and over any one tile every 2–5 days. Snowline uses the Level-2A product, which is surface reflectance corrected for the atmosphere, from ESA's Collection&nbsp;1 reprocessing.</p>
+  <section class="card" aria-labelledby="h-shows">
+    <h2 id="h-shows">What the map shows</h2>
+    <div class="key">
+      <span><i class="sw snow"></i>Snow</span>
+      <span><i class="sw cloud"></i>Cloud</span>
+      <span><i class="sw ground"></i>Bare ground</span>
+      <span><i class="sw unseen"></i>No picture that day</span>
+    </div>
+    <p>Blue is snow that the satellite saw. Grey is cloud. Cloud hides the ground, so the map cannot say what is under it. Bare ground is clear ground with no snow. Hatched areas had no picture that day, usually because the satellite's strip did not cover them.</p>
+    <p>Turn on <strong>See past the clouds</strong> to fill cloud and gaps with the newest clear look from the last 10 days. A spot filled that way can be up to 10 days old.</p>
+  </section>
 
-  <h2 id="scenes">Finding the scenes</h2>
-  <p>Snowline doesn't call a search API. It runs one SQL query with <a href="https://duckdb.org" target="_blank" rel="noopener">DuckDB</a> against the <a href="https://research.taylorgeospatial.org/s2-stac-geoparquet/" target="_blank" rel="noopener">S2 STAC GeoParquet index</a>, a static copy of Element&nbsp;84's Earth Search catalogue published by Taylor Geospatial / TGE Labs on Source Cooperative. Each row is one scene, and its <code>assets</code> column holds the URLs of that scene's Cloud-Optimized GeoTIFFs on AWS.</p>
-  <ul>
-    <li>The index for a year is <code>items.parquet</code> plus monthly <code>live-MM.parquet</code> files for recent scenes. Snowline reads the year's list of files from <code>YYYY.json</code>, so the newest scenes are never missed.</li>
-    <li>A scene ESA reprocessed can appear twice until the next fold. Snowline keeps the newest <code>s2:generation_time</code>.</li>
-    <li>A tile is sometimes imaged twice on one day, by two satellites or two orbits. Snowline keeps the copy with the least nodata, then the least cloud.</li>
-  </ul>
-  <p>The code is <code>lib/s2index.py</code>. The <a href="/snow/metadata.html#tab=scenes">Scenes table</a> lists every scene this produces and links each one to its files.</p>
+  <section class="card" aria-labelledby="h-often">
+    <h2 id="h-often">How often it updates</h2>
+    <p>Every day. A daily job checks for new satellite passes and makes a map from each one that covers at least a tenth of the area. The ground-station readings update daily too. The job is scheduled for late morning Mountain time, but GitHub's scheduler often runs it later, so a day's map can appear in the afternoon.</p>
+    <p>Maps are made from October 1 to May 31. Outside that season, no passes are processed.</p>
+  </section>
 
-  <h2 id="snow">From pixels to snow</h2>
-  <ol>
-    <li><strong>Read four bands and the classification.</strong> For each tile, Snowline reads the green (B03, 10&nbsp;m), red, blue, shortwave-infrared (B11, 20&nbsp;m) and scene classification (SCL, 20&nbsp;m) windows covering the area.</li>
-    <li><strong>Convert to reflectance.</strong> Collection&nbsp;1 stores <code>DN = 10000 × reflectance + 1000</code> (the asset's <code>raster:bands</code> scale 0.0001, offset −0.1). Snowline removes the offset before doing anything else. Skipping this step would push every snow index value toward zero.</li>
-    <li><strong>Mosaic onto one grid.</strong> Tiles are reprojected to a 0.0003° latitude/longitude grid (about 24&nbsp;m × 33&nbsp;m here) and stitched together. Where tiles overlap, the first tile with data wins.</li>
-    <li><strong>Mask cloud and no data.</strong> A pixel is masked if ESA's classifier calls it no data (0), cloud shadow (3), cloud medium or high probability (8, 9) or thin cirrus (10).</li>
-    <li><strong>Normalized Difference Snow Index.</strong> Snow is bright in green and dark in shortwave infrared. Cloud is bright in both.
-      <pre>NDSI = (green − swir16) / (green + swir16)
-snow  = (NDSI ≥ 0.4  or  SCL = 11)  and not masked</pre>
-      0.4 is the standard threshold from the MODIS and Landsat snow products (Hall et&nbsp;al., 1995; Dozier, 1989).
-      <br><strong>Why SCL too:</strong> on shaded midwinter slopes green reflectance can drop to 2–5%, and the index falls below 0.4 over deep snow. ESA's classifier (class 11, snow) uses more tests and catches many of those pixels. Adding it raised agreement with SNOTEL on the 14 dates we tested from 75% to 87% of station-days, without adding any false snow.</li>
-  </ol>
-  <table>
-    <tr><th>On the map</th><th>Meaning</th></tr>
-    <tr><td><span class="sw" style="background:rgb(100,210,255)"></span>Cyan</td><td>Snow seen from space</td></tr>
-    <tr><td><span class="sw" style="background:rgb(100,100,110)"></span>Grey</td><td>Cloud or cloud shadow. Unknown underneath.</td></tr>
-    <tr><td><span class="sw" style="background:repeating-linear-gradient(45deg,rgba(255,190,60,0.6) 0 2px,rgba(20,20,30,0.4) 2px 6px)"></span>Hatched</td><td>No imagery that day (outside the orbit's swath)</td></tr>
-    <tr><td><span class="sw" style="border:1px solid var(--text-dim)"></span>Clear</td><td>Imaged and not snow</td></tr>
-  </table>
+  <section class="card" aria-labelledby="h-cannot">
+    <h2 id="h-cannot">What it cannot see</h2>
+    <ul>
+      <li><strong>Cloud.</strong> A satellite sees the top of a cloud, not the ground under it. Grey means unknown, not snow.</li>
+      <li><strong>Trees.</strong> Under dense conifers the satellite sees needles, not the snow below. Forested slopes can show as bare when the ground is white. This is the most common miss.</li>
+      <li><strong>Depth.</strong> The satellite sees whether there is snow on the ground, not how deep it is. Depth comes from the ground stations.</li>
+      <li><strong>Shade.</strong> Dark, shaded forest can hide snow from the map.</li>
+      <li><strong>Thin snow.</strong> A pixel covers about 24 by 33 metres. A patch of snow in mostly dark ground may not be enough to count.</li>
+      <li><strong>Gaps.</strong> Each pass covers a strip. On a given day part of the area can fall outside it.</li>
+    </ul>
+  </section>
 
-  <h2 id="latest">The latest view</h2>
-  <p>One satellite pass rarely sees the whole area. Each orbit images a strip about 290&nbsp;km wide that cuts across the map at an angle, and clouds take bites out of it. A one-day map is often half hatched.</p>
-  <p>So by default the map shows the <strong>latest view</strong>. Every pixel shows its most recent clear look (snow or bare ground) from any pass in the 10 days up to the selected date. A pixel that no pass has seen clearly in those 10 days stays grey (cloud) or hatched (no imagery). The panel says which passes went into the view and how much of it comes from the selected day. <em>This pass only</em> switches back to a single day's pass.</p>
-  <p>The trade-off is honest age: in the latest view, some pixels can be up to 10 days old. Each published GeoTIFF of the latest view carries a second band with the age of every pixel in days.</p>
+  <section class="card" aria-labelledby="h-check">
+    <h2 id="h-check">How well it matches ground stations</h2>
+    <p>Each map is checked against the NRCS SNOTEL stations, which measure snow depth every day. A station counts as snow at 2 inches or more, and as bare at 0. Stations under cloud, and readings of exactly 1 inch, are left out.</p>
+    <div id="agreement" class="card-live" aria-live="polite"><p class="muted">Loading this season's checks&hellip;</p></div>
+    <p class="note">A station is one point, and a pixel covers about 800 square metres. Many stations sit inside forest, where the map is weakest. Perfect agreement is not the goal.</p>
+  </section>
 
-  <h2 id="check">Checking it against SNOTEL</h2>
-  <p>The NRCS <a href="https://www.nrcs.usda.gov/wps/portal/wcc/home/aboutUs/monitoringPrograms/automatedSnowMonitoring/" target="_blank" rel="noopener">SNOTEL</a> network measures snow depth daily at 46 stations in and around the area. For each date with a map, Snowline reads the map at every station (a 3×3 pixel window, about 70&nbsp;m) and compares it with that day's depth:</p>
-  <ul>
-    <li>Depth ≥ 2&nbsp;in and the map shows snow, or depth 0 and the map shows bare ground: <strong>agree</strong>.</li>
-    <li>Depth ≥ 2&nbsp;in and the map shows ground: <strong>miss</strong>. Usually trees hiding the snow (see below).</li>
-    <li>Depth 0 and the map shows snow: <strong>false snow</strong>.</li>
-    <li>Cloud at the station, or a depth of exactly 1&nbsp;in: not counted.</li>
-  </ul>
-  <div id="agreement" class="muted">Loading the current numbers&hellip;</div>
-  <p>A station is one point and a pixel is about 800&nbsp;m², so perfect agreement isn't expected. Many SNOTEL sites sit in small clearings inside forest, which is the hardest place for an optical satellite to see snow. Per-date results are in <a href="data/snotel_agreement.json"><code>snotel_agreement.json</code></a>.</p>
+  <section class="card" aria-labelledby="h-who">
+    <h2 id="h-who">Who makes it</h2>
+    <p>Snowline is made by <a href="https://itogeospatial.com" target="_blank" rel="noopener">Ito Geospatial</a> in Bozeman, Montana. It is free and open source, not for sale. It is not an avalanche forecast.</p>
+  </section>
 
-  <h2 id="terrain">Lidar terrain</h2>
-  <p>The shading under the snow comes from airborne lidar: laser measurements of the ground surface flown for the <a href="https://www.usgs.gov/3d-elevation-program" target="_blank" rel="noopener">USGS 3D Elevation Program</a> (3DEP), published as 1&nbsp;m elevation models. About 660 lidar tiles cover more than 90% of the area. Most are from the Montana statewide collection, flown in phases from about 2021 to 2023. Yellowstone was flown in 2020.</p>
-  <ul>
-    <li>Snowline reads each tile at 4&nbsp;m, shades it with a low northwest sun and a softer western light, and only then reprojects it. Shading after reprojecting leaves stripes.</li>
-    <li>Where two surveys overlap, the <strong>most recently flown</strong> one wins.</li>
-    <li>The shading is transparent on flat and sunlit ground and tints shadowed slopes a cool slate blue. Snow is always drawn above it, so the snow stays the brightest thing on the map.</li>
-  </ul>
-  <p>It's there to make the snow readable (which gully, which face, where the tree line is), not to rate slopes. The 3D view still uses Mapbox's terrain model.</p>
+  <section aria-labelledby="h-tech" class="article">
+    <h2 id="h-tech">The technical method</h2>
+    <p class="small muted">Each section below opens on its own. The numbers and file names match the published data.</p>
 
-  <h2 id="fails">Where it goes wrong</h2>
-  <h3>Forest canopy</h3>
-  <p>Under dense conifers the satellite sees needles, not the snow below. Forested slopes can show as bare when the ground is white. Turn on the <em>Forest</em> layer (ESA WorldCover) to see where this applies. This is the most common cause of a miss.</p>
-  <h3>Terrain shadow in midwinter</h3>
-  <p>From November to January the sun is low over Montana at the ~11:30 am overpass. North-facing slopes sit in shadow, reflectance is low in every band, and the index gets noisy. Adding ESA's snow class recovers much of this, but snow in deep shadow can still be missed. Spring maps are the most reliable.</p>
-  <h3>Cloud and snow confusion</h3>
-  <p>ESA's classifier sometimes calls thin cloud snow, or calls bright snowfields cloud. Thin cloud that passes the mask can turn up as patchy false snow. Fresh snow on a cloudy morning is the classic case.</p>
-  <h3>Thin or patchy snow</h3>
-  <p>A dusting, or snow between sagebrush, mixes with dark ground inside one pixel. The pixel may fall under the threshold. The map shows where snow <em>dominates</em> a 24&nbsp;m pixel, not every flake.</p>
-  <h3>Lakes and ice</h3>
-  <p>Frozen, snow-covered lakes are correctly snow. Clear black ice and open water are not. Hebgen and Hyalite can look odd during freeze-up.</p>
-  <h3>Partial days</h3>
-  <p>On many days only part of the area is under the satellite's swath, and the rest is hatched. The coverage bar on the map says how much was imaged.</p>
+    <details class="more" id="area">
+      <summary>Area and imagery</summary>
+      <div class="body">
+        <p>The map covers 112.6&deg;W to 109.0&deg;W and 44.55&deg;N to 46.35&deg;N, from Bozeman to Cooke City, Red Lodge and the Yellowstone edge. It is twelve Sentinel-2 tiles, <code>12TUQ</code> to <code>12TXS</code>. All twelve are needed.</p>
+        <p>Imagery is ESA's Sentinel-2 Collection 1, Level-2A surface reflectance, read from the AWS copies of each scene.</p>
+      </div>
+    </details>
 
-  <h2 id="cadence">How often it updates</h2>
-  <p>Every morning (5&nbsp;am Mountain) a GitHub Action rebuilds the list of passes from the index and refreshes SNOTEL. Two hours later, every pass from the last 10 days that imaged at least 10% of the area, cloudy or clear, is processed into a map, uploaded, and only then added to the timeline. Cloudy passes still show their imagery; the snow layer marks the cloud. Season maps run October to May. The index itself refreshes daily at 03:42 UTC.</p>
+    <details class="more" id="scenes">
+      <summary>Finding the scenes</summary>
+      <div class="body">
+        <p>The pipeline does not call a search API. It reads the static Sentinel-2 index built by Taylor Geospatial (STAC GeoParquet, from Element 84 Earth Search), with DuckDB. The newest scenes are in monthly files, so the year's file list is read to avoid missing the last two weeks.</p>
+        <ul>
+          <li>Scenes are filtered by tile, then by date.</li>
+          <li>A scene reprocessed by ESA can appear twice. The newer <code>s2:generation_time</code> is kept.</li>
+          <li>A tile imaged twice in one UTC day keeps the copy with the least no-data, then the least cloud.</li>
+        </ul>
+        <p>Code: <code>lib/s2index.py</code>.</p>
+      </div>
+    </details>
 
-  <h2 id="repro">Reproduce it</h2>
-  <p>Everything above is open source. To find the scenes behind any date:</p>
-<pre>pip install duckdb
-python -c "
-import duckdb
-print(duckdb.sql('''
-  INSTALL httpfs; LOAD httpfs; SET s3_region='us-west-2'; SET s3_url_style='path'; SET TimeZone='UTC';
-  SELECT id, \"eo:cloud_cover\", json_extract_string(assets, '\$.green.href') AS green
-  FROM read_parquet('s3://us-west-2.opendata.source.coop/tge-labs/s2-stac-geoparquet/sentinel-2-c1-l2a/year=2026/*.parquet')
-  WHERE _tile = '12TVR' AND datetime >= '2026-04-19' AND datetime < '2026-04-20'
-'''))"</pre>
-  <p>To rebuild a map from scratch, clone the repository and run:</p>
-<pre>pip install -r snowline/pipeline/requirements.txt
+    <details class="more" id="snow">
+      <summary>From pixels to snow</summary>
+      <div class="body">
+        <ol>
+          <li><strong>Read the bands.</strong> Green (B03), shortwave infrared (B11), and ESA's scene classification (SCL) for each tile in the area.</li>
+          <li><strong>Remove the offset.</strong> Collection 1 stores <code>DN = 10000 &times; reflectance + 1000</code>. The offset is taken off before anything else.</li>
+          <li><strong>Mosaic.</strong> Tiles are reprojected to a 0.0003&deg; latitude and longitude grid and stitched together.</li>
+          <li><strong>Mask.</strong> SCL 0 (no data), 3 (cloud shadow), 8 and 9 (cloud), and 10 (thin cirrus) are not used.</li>
+          <li><strong>Classify.</strong> Snow is NDSI of at least 0.4, or SCL class 11 (snow).</li>
+        </ol>
+        <pre>NDSI = (green &minus; swir16) / (green + swir16)
+snow = (NDSI &ge; 0.4 or SCL = 11) and not masked</pre>
+        <p>Adding SCL class 11 raised agreement with SNOTEL on 14 dates from 191 of 253 station-days (75%) to 219 of 253 (87%), with no new false snow (measured 2026-10-06).</p>
+        <h3>Classifier v2 (forest)</h3>
+        <p>Since 2026-10-16 a second pass marks forest pixels above the day's snow line as snow where NDFSI = (B8A &minus; B11) / (B8A + B11) is at least 0.39. In the 2026-10-16 test on 1,398 station-days, this raised agreement from 83% to 90%, with false snow up from 21 to 28. Method and test: <a href="https://github.com/itogeo/line/blob/main/docs/snow-classifier.md" target="_blank" rel="noopener">docs/snow-classifier.md</a>.</p>
+        <p>Each map's <code>snowline.json</code> records its method.</p>
+      </div>
+    </details>
+
+    <details class="more" id="latest">
+      <summary>The latest view</summary>
+      <div class="body">
+        <p>Each pixel of the latest view is the newest clear look (snow or ground) from any processed pass in the 10 days up to the chosen date. A pixel that no pass saw clearly stays grey or hatched. The GeoTIFF of the latest view has a second band with each pixel's age in days (255 means no clear look).</p>
+      </div>
+    </details>
+
+    <details class="more" id="check">
+      <summary>Checking against SNOTEL</summary>
+      <div class="body">
+        <p>For each date with a map, the class at each station is the majority of snow and ground pixels in a 3 &times; 3 window around it.</p>
+        <ul>
+          <li>Depth 2 in or more, map shows snow: <strong>agree</strong>.</li>
+          <li>Depth 0, map shows bare ground: <strong>agree</strong>.</li>
+          <li>Depth 2 in or more, map shows ground: <strong>miss</strong>.</li>
+          <li>Depth 0, map shows snow: <strong>false snow</strong>.</li>
+          <li>Cloud or no data at the station, or depth of exactly 1 in: not counted.</li>
+        </ul>
+        <p>Per-date results are in <a href="/snow/data/snotel_agreement.json"><code>snotel_agreement.json</code></a>. Each date has <code>evaluated</code>, <code>agree</code>, <code>miss</code>, <code>false_snow</code>, and a list of stations.</p>
+      </div>
+    </details>
+
+    <details class="more" id="terrain">
+      <summary>Lidar terrain shading</summary>
+      <div class="body">
+        <p>The shading under the snow is from the USGS 3D Elevation Program, 1 m lidar elevation models. The build uses 664 tiles over the area, read at the 4 m overview.</p>
+        <ul>
+          <li>Each tile is shaded in its own UTM projection, with its neighbours as margin, then reprojected. Shading after reprojection left stripes in testing.</li>
+          <li>Where surveys overlap, the most recently flown one is used. A survey's year comes from its project name, for example <code>MT_Statewide_Phase5_D23</code> is 2023.</li>
+          <li>Shading is transparent on flat and sunlit ground, and darkens shadowed slopes. Snow is always drawn above it.</li>
+        </ul>
+        <p>Built by <code>build_lidar_terrain.py</code>. The shading is served as <code>/snow/api/terrain/shade/{z}/{x}/{y}.webp</code>.</p>
+      </div>
+    </details>
+
+    <details class="more" id="cadence">
+      <summary>Schedule</summary>
+      <div class="body">
+        <ul>
+          <li><strong>Daily job</strong> (scheduled 11:00 UTC): pass list, SNOTEL season, Mesonet snow depth, and the snow timeline on Mondays. It then starts the imagery job and runs the release check.</li>
+          <li><strong>Imagery job</strong> (scheduled 13:00 UTC, also started by the daily job): every unprocessed pass in the last 10 days that covers at least 10% of the area is fetched, classified, and uploaded. Its date is listed only after its tiles reach storage.</li>
+          <li>GitHub starts scheduled jobs late. The daily commit usually lands between 17:00 and 19:30 UTC.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="more" id="repro">
+      <summary>Reproduce it</summary>
+      <div class="body">
+        <p>Everything here is open source at <a href="https://github.com/itogeo/line" target="_blank" rel="noopener">github.com/itogeo/line</a>. To rebuild one date from its scenes:</p>
+        <pre>pip install -r snowline/pipeline/requirements.txt
 python snowline/pipeline/fetch_bands.py --date=2026-04-19
 python snowline/pipeline/process_tiles.py --date=2026-04-19</pre>
-  <p>The code is at <a href="https://github.com/itogeo/line">github.com/itogeo/line</a>. The Data page has a <em>reproduce</em> button on every scene.</p>
-  <p>Snowline's own maps are open data too. Each date is published as single-band Cloud-Optimized GeoTIFFs (0 ground, 1 snow, 2 cloud, 3 no data; EPSG:4326) in a static <a href="/snow/stac/catalog.json">STAC catalog</a>. Open it in QGIS, or with any STAC client:</p>
-<pre>import pystac, rasterio
-item = pystac.read_file("https://line.itogeospatial.com/snow/stac/snowline-snow-cover/2026-10-03/2026-10-03.json")
-with rasterio.open(item.assets["class_r1c1"].href) as src:
-    snow = (src.read(1) == 1)</pre>
+        <p>Each date is published as single-band Cloud-Optimized GeoTIFFs (0 ground, 1 snow, 2 cloud, 3 no data; EPSG:4326). They are listed in the <a href="/snow/stac/catalog.json">STAC catalog</a>, which any STAC client can open.</p>
+      </div>
+    </details>
 
-  <h2 id="credits">Credits and licence</h2>
-  <ul>
-    <li>Imagery: Contains modified Copernicus Sentinel data 2018–2026, processed by ESA.</li>
-    <li>Scene index: <a href="https://research.taylorgeospatial.org/s2-stac-geoparquet/" target="_blank" rel="noopener">s2-stac-geoparquet</a>, Taylor Geospatial / TGE Labs, from <a href="https://element84.com/earth-search/" target="_blank" rel="noopener">Element&nbsp;84 Earth Search</a>.</li>
-    <li>Snow depth: USDA NRCS SNOTEL. Terrain shading: USGS 3DEP lidar (public domain). Forest layer: ESA WorldCover 2021 (CC BY 4.0). Basemap: Mapbox.</li>
-    <li>Code: Apache-2.0. Data terms per source are in <code>DATA_LICENSE.md</code>.</li>
-  </ul>
-  <p class="muted" style="margin-top:24px">Snowline is built by <a href="https://itogeospatial.com">Ito Geospatial</a> in Bozeman. Found a problem? Use the Feedback button on the map or open an issue on GitHub.</p>
+    <details class="more" id="credits">
+      <summary>Credits and licence</summary>
+      <div class="body">
+        <ul>
+          <li>Imagery: Contains modified Copernicus Sentinel data, processed by ESA.</li>
+          <li>Scene index: Taylor Geospatial / TGE Labs, from Element 84 Earth Search.</li>
+          <li>Snow depth: USDA NRCS SNOTEL. Terrain shading: USGS 3DEP lidar.</li>
+          <li>Code: Apache-2.0. Data terms per source are in <code>DATA_LICENSE.md</code>.</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="h-links">
+    <h2 id="h-links">Sources and links</h2>
+    <ul>
+      <li>ESA Copernicus Sentinel-2: the satellite pictures.</li>
+      <li>USDA NRCS SNOTEL: snow depth at ground stations.</li>
+      <li>Montana Mesonet: station snow depth. <a href="https://climate.umt.edu/mesonet/" target="_blank" rel="noopener">climate.umt.edu/mesonet</a></li>
+      <li>NOAA: wind.</li>
+      <li>USGS 3DEP: lidar terrain.</li>
+      <li>OpenFreeMap and OpenStreetMap: the base map.</li>
+      <li>Terrain Tiles: elevation for the hillshade.</li>
+    </ul>
+    <div class="links">
+      <a href="https://github.com/itogeo/line" target="_blank" rel="noopener">Source code</a>
+      <a href="https://github.com/itogeo/line/issues" target="_blank" rel="noopener">Feedback (GitHub issues)</a>
+      <a href="https://buymeacoffee.com/itogeo" target="_blank" rel="noopener">Buy me a coffee</a>
+      <a href="https://line.itogeospatial.com/river">Montana rivers (River)</a>
+    </div>
+  </section>
+
+  <div class="foot">
+    <span>Snowline is free. By <a href="https://itogeospatial.com" target="_blank" rel="noopener">Ito Geospatial</a>, Bozeman.</span>
+    <a href="/snow/">Back to the map</a>
+  </div>
 </main>
-<script>
-fetch('data/snotel_agreement.json').then(r => r.ok ? r.json() : null).then(d => {
-  const el = document.getElementById('agreement');
-  if (!d || !d.dates) { el.textContent = 'Agreement numbers will appear once the first maps are checked.'; return; }
-  const rows = Object.entries(d.dates).filter(([, v]) => v.evaluated > 0).sort();
-  let e = 0, a = 0, miss = 0, fs = 0, le = 0, la = 0;
-  for (const [, v] of rows) {
-    e += v.evaluated; a += v.agree; miss += v.miss; fs += v.false_snow;
-    if (v.latest) { le += v.latest.evaluated; la += v.latest.agree; }
-  }
-  const recent = rows.slice(-8).reverse();
-  el.innerHTML = `<p><span class="stat">${e ? Math.round(a / e * 100) : '—'}%</span> agreement across ${e} station-days on ${rows.length} dates
-    (${miss} misses, ${fs} false snow), counting each pass on its own.
-    ${le ? `The latest view, which fills cloud and swath gaps with older looks, agrees on ${Math.round(la / le * 100)}% of ${le} station-days. It can check more stations because it sees more of the area.` : ''}</p>
-    <table><tr><th>Date</th><th class="num">Stations</th><th class="num">Agree</th><th class="num">Miss</th><th class="num">False snow</th></tr>
-    ${recent.map(([dt, v]) => `<tr><td><a href="/snow/#date=${dt}">${dt}</a></td><td class="num">${v.evaluated}</td><td class="num">${v.pct}%</td><td class="num">${v.miss}</td><td class="num">${v.false_snow}</td></tr>`).join('')}
-    </table>`;
-}).catch(() => {});
-</script>
+
+<script type="module" src="/snow/app/data-page.js"></script>
 </body>
 </html>
