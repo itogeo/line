@@ -127,7 +127,7 @@ function renderFacts(d) {
   ].join('');
 }
 /** Charts are drawn at the panel's real width, so their 12px labels stay 12px. */
-const paneWidth = () => Math.max(240, $('panel').clientWidth - 32);
+const paneWidth = () => Math.max(240, Math.min(608, $('panel').clientWidth - 32));
 /** The season as a line of days: tap one. Fuller dots were clearer days. */
 function renderStrip() {
   const s = seasonOf(S.date), W = paneWidth(), days = seasonDays(s), x = d => 8 + daysBetween(s.start, d) / days * (W - 16);

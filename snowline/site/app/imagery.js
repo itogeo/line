@@ -106,6 +106,9 @@ export async function paint(canvas, images, bounds, { smooth = true, recolor, on
     } catch (e) {
       if (signal?.aborted) return failed;
       failed++;
+      // Never leave another day's picture where this one should be.
+      const p = strips({ width: 1, height: 1 }, im.bounds, bounds, canvas.width, canvas.height);
+      if (p && !im.over) { ctx.clearRect(p.x, p.y, p.w, p.h); onStep?.(); }
     }
   }
   return failed;
