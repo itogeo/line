@@ -20,6 +20,17 @@ export const canFill = meta => !!meta?.latest?.chunks?.length;
 /** A pass that saw less than half the area is mostly blank: open it filled in. */
 export const fillByDefault = meta => canFill(meta) && (meta.coverage_pct ?? 100) < 50;
 
+/** The days whose photos show in the filled-in photo, oldest first. A pass that imaged the whole
+ *  area hides everything older, so stop there. stats: {date: [imaged %, clear %]} from dates.json. */
+export function photoDays(day, sources, stats) {
+  const out = [];
+  for (const d of [...new Set([day, ...sources.filter(s => s.pct_of_seen > 0).map(s => s.date)])].sort().reverse()) {
+    out.unshift(d);
+    if ((stats[d]?.[0] ?? 0) >= 99) break;
+  }
+  return out;
+}
+
 /** How much the map saw, and how much of that was snow. */
 export function cover(meta, fill = false) {
   if (!fill || !canFill(meta)) return { seen: meta.coverage_pct ?? null, snow: meta.snow_cover_pct ?? null };

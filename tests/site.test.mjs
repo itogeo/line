@@ -69,6 +69,11 @@ test('a composite missing a third of the area does not claim to cover it', () =>
   assert.equal(Math.round(S.cover(meta, true).seen), 60);
   assert.equal(S.cover(meta).seen, 11);
 });
+test('photos older than the last full pass are not fetched', () => {
+  const src = ['2026-12-22', '2026-12-20', '2026-12-17'].map(date => ({ date, pct_of_seen: 5 }));
+  assert.deepEqual(S.photoDays('2026-12-23', src, { '2026-12-23': [11, 11], '2026-12-22': [100, 60] }), ['2026-12-22', '2026-12-23']);
+  assert.deepEqual(S.photoDays('2026-12-23', src, {}), ['2026-12-17', '2026-12-20', '2026-12-22', '2026-12-23']);
+});
 test('only snow is painted blue', () => {
   const px = new Uint8ClampedArray([100, 210, 255, 200, 0, 0, 0, 0, 100, 100, 110, 160, 0, 0, 0, 60]);
   I.snowColors(px, 0, 0, 4);

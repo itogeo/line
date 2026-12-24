@@ -2,7 +2,7 @@
 import { createMap, ready, AREA, SHADE } from './basemap.js';
 import { ImageLayer, snowColors, alphaAt, overlap } from './imagery.js';
 import { today, seasonOf, seasonMonths, seasonDays, daysBetween, fmtDay, fmtShort, fmtFull, ago } from './dates.js';
-import { CLASS_OF_ALPHA, layersFor, canFill, fillByDefault, cover, isSnotel, readingAt, regionDepth, nextPasses, inside, miles, feet, data, mapMeta, snotelSeason } from './snow.js';
+import { CLASS_OF_ALPHA, layersFor, canFill, fillByDefault, photoDays, cover, isSnotel, readingAt, regionDepth, nextPasses, inside, miles, feet, data, mapMeta, snotelSeason } from './snow.js';
 import { depthChart } from './charts.js';
 import * as wind from './wind.js';
 import { WEBCAMS, camSrc } from './cams.js';
@@ -75,7 +75,7 @@ async function paintMap(mine = ++turn) {
 }
 /** Photos of every pass the filled map uses, oldest first, so the newest ends up on top. */
 async function stackedPhotos() {
-  const days = (S.meta.latest.sources || []).filter(s => s.pct_of_seen > 0).map(s => s.date).sort();
+  const days = photoDays(S.date, S.meta.latest.sources || [], S.stats);
   const metas = await Promise.all(days.map(mapMeta));
   return metas.filter(Boolean).flatMap(m => layersFor(m).photo.map(p => ({ ...p, over: true })));
 }
