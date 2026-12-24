@@ -2,7 +2,7 @@
 import { createMap, ready, AREA, SHADE } from './basemap.js';
 import { ImageLayer, snowColors, alphaAt, overlap } from './imagery.js';
 import { today, seasonOf, seasonMonths, seasonDays, daysBetween, fmtDay, fmtShort, fmtFull, ago } from './dates.js';
-import { CLASS_OF_ALPHA, layersFor, canFill, cover, isSnotel, readingAt, regionDepth, nextPasses, inside, miles, feet, data, mapMeta, snotelSeason } from './snow.js';
+import { CLASS_OF_ALPHA, layersFor, canFill, fillByDefault, cover, isSnotel, readingAt, regionDepth, nextPasses, inside, miles, feet, data, mapMeta, snotelSeason } from './snow.js';
 import { depthChart } from './charts.js';
 import * as wind from './wind.js';
 import { WEBCAMS, camSrc } from './cams.js';
@@ -15,7 +15,7 @@ const isSheet = () => matchMedia('(max-width: 900px)').matches && !matchMedia('(
 const hash = new URLSearchParams(location.hash.slice(1));
 const S = {
   dates: [], stats: {}, date: null, meta: null,
-  photo: hash.get('show') === 'photo', fill: hash.get('view') === 'latest',
+  photo: hash.get('show') === 'photo', fill: false, fillChoice: { latest: true, pass: false }[hash.get('view')],
   stations: [], normals: null, passes: [], terrain: null, agreement: null,
   on: { stations: true, cams: false, wind: false, tilt: false },
 };
@@ -55,6 +55,7 @@ async function showDay(date) {
   if (mine !== turn) return;
   if (!meta) return busy(null, () => showDay(date));
   S.meta = meta;
+  S.fill = S.fillChoice ?? (date === newest() && fillByDefault(meta));
   if (seasonOf(date).year !== S.seasonYear) loadSeason(seasonOf(date));
   renderAll();
   await paintMap(mine);
@@ -153,7 +154,7 @@ document.addEventListener('keydown', e => {
 function setPhoto(on) { S.photo = on; remember({ show: on ? 'photo' : null }); renderAll(); paintMap(); }
 $('show-snow').onclick = () => setPhoto(false);
 $('show-photo').onclick = () => setPhoto(true);
-$('fill').onchange = e => { S.fill = e.target.checked; remember({ view: S.fill ? 'latest' : null }); renderAll(); paintMap(); };
+$('fill').onchange = e => { S.fill = S.fillChoice = e.target.checked; remember({ view: S.fill ? 'latest' : 'pass' }); renderAll(); paintMap(); };
 
 let playing = false;
 function stopPlay() { playing = false; $('play').setAttribute('aria-pressed', false); $('play').textContent = 'Play'; }

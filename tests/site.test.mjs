@@ -57,6 +57,12 @@ test('every published map can be drawn', () => {
     if (S.canFill(m)) assert.ok(S.layersFor(m, true).snow.every(f => /latest_/.test(f.url)), d);
   }
 });
+test('a pass that saw little opens filled in, when it can be', () => {
+  const latest = { chunks: [{}] };
+  assert.equal(S.fillByDefault({ coverage_pct: 11, latest }), true);
+  assert.equal(S.fillByDefault({ coverage_pct: 60, latest }), false);
+  assert.equal(S.fillByDefault({ coverage_pct: 11 }), false);
+});
 test('only snow is painted blue', () => {
   const px = new Uint8ClampedArray([100, 210, 255, 200, 0, 0, 0, 0, 100, 100, 110, 160, 0, 0, 0, 60]);
   I.snowColors(px, 0, 0, 4);

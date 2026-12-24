@@ -17,6 +17,9 @@ export function layersFor(meta, fill = false) {
 }
 export const canFill = meta => !!meta?.latest?.chunks?.length;
 
+/** A pass that saw less than half the area is mostly blank: open it filled in. */
+export const fillByDefault = meta => canFill(meta) && (meta.coverage_pct ?? 100) < 50;
+
 /** How much the map saw, and how much of that was snow. */
 export function cover(meta, fill = false) {
   const m = fill && canFill(meta) ? meta.latest : meta;

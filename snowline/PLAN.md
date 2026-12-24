@@ -58,7 +58,7 @@ AWS Terrain Tiles, so there is no Mapbox token or bill. Four menu items: Map, Ra
 
 | Page | What |
 |---|---|
-| `index.html` | The map and one panel (a bottom sheet on phones). Tapping a station, webcam, wind arrow or any spot opens it in the panel. |
+| `index.html` | The map and one panel (a bottom sheet on phones). Opens on the newest pass, filled from the last 10 days when that pass saw under half the area. Tapping a station, webcam, wind arrow or any spot opens it in the panel. |
 | `range.html` | One range (GNFAC forecast zone) at a time, with an overview of all of them |
 | `terrain.html` | Snow by elevation band and slope direction |
 | `webcam.html` | Webcams by area (`app/cams.js`) |
