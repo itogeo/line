@@ -121,10 +121,21 @@ def build(target, maps):
     chunks_out, totals = [], {"px": 0, "valid": 0, "snow": 0}
     recent_out, rtot = [], {"seen": 0, "cloud": 0, "snow": 0}
     age_px, rage_px = {}, {}
-    for ch in meta["chunks"]:
-        cid = ch["chunk_id"]
-        ref = read_class(target, ch, None)
-        shape = ref.shape
+    # The target's own chunks, then any chunk of the same grid that only an earlier
+    # pass imaged: a strip that misses the east edge must not blank it out.
+    own = {c["chunk_id"]: c for c in meta["chunks"]}
+    grid = dict(own)
+    for s in sources:
+        if same_bounds(maps[s].get("bounds"), meta.get("bounds")):
+            for c in maps[s]["chunks"]:
+                grid.setdefault(c["chunk_id"], c)
+    shape = None
+    for cid, ch in grid.items():
+        if cid in own:
+            ref = read_class(target, ch, None)
+            shape = ref.shape
+        else:
+            ref = np.full(shape, NODATA, np.uint8)   # every chunk of a grid has the same shape
         cls = np.full(shape, NODATA, np.uint8)
         age = np.full(shape, 255, np.uint8)
         seen_cloud = np.zeros(shape, bool)
@@ -185,6 +196,8 @@ def build(target, maps):
             rage_px[int(a)] = rage_px.get(int(a), 0) + int(n)
         recent_out.append({"chunk_id": cid, "snow_file": f"{rstem}.webp", "bounds": b})
 
+    chunks_out.sort(key=lambda c: c["chunk_id"])
+    recent_out.sort(key=lambda c: c["chunk_id"])
     for sd, cid, why in sorted(skipped):
         log(f"  {target}: skipped {sd} chunk {cid} ({why})")
     used = sorted({(t - timedelta(days=a)).isoformat() for a in age_px}, reverse=True)

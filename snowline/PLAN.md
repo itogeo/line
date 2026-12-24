@@ -84,6 +84,10 @@ area), and the dark and satellite base maps. The data files and scripts are stil
 
 - **Try it on real phones**: the crash fix is measured in a desktop browser at phone size
   (above), in Chrome and Safari's engine. Mark had the crash fix; tell him it's done here.
+- **Rebuild older composites.** Until 2026-12-24 `build_composite.py` dropped any part of the
+  area the day's own pass missed (16 days, usually the eastern third). Fixed; the imagery job
+  rebuilds the last 12 days by itself. Older days need the job run by hand with
+  `--recent`. Until then the site hatches the gap and counts it as not seen.
 - **Wind cadence**: the hourly cron runs about every 5 hours. Undecided whether
   to move the trigger off GitHub.
 - **Ridge wind stations** (Bridger, Lone Peak) are only on Synoptic, which needs

@@ -63,6 +63,12 @@ test('a pass that saw little opens filled in, when it can be', () => {
   assert.equal(S.fillByDefault({ coverage_pct: 60, latest }), false);
   assert.equal(S.fillByDefault({ coverage_pct: 11 }), false);
 });
+test('a composite missing a third of the area does not claim to cover it', () => {
+  const b = (w, e) => ({ west: w, east: e, south: 0, north: 1 });
+  const meta = { bounds: b(0, 3), coverage_pct: 11, latest: { coverage_pct: 90, snow_cover_pct: 50, chunks: [{ bounds: b(0, 1) }, { bounds: b(1, 2) }] } };
+  assert.equal(Math.round(S.cover(meta, true).seen), 60);
+  assert.equal(S.cover(meta).seen, 11);
+});
 test('only snow is painted blue', () => {
   const px = new Uint8ClampedArray([100, 210, 255, 200, 0, 0, 0, 0, 100, 100, 110, 160, 0, 0, 0, 60]);
   I.snowColors(px, 0, 0, 4);

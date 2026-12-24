@@ -69,7 +69,7 @@ async function paintMap(mine = ++turn) {
   map.setPaintProperty('shade', 'raster-opacity', photo ? 0.3 : SHADE);   // a photo has its own shadows, but fresh snow is flat white
   const [show, hide] = photo ? [photoLayer, snowLayer] : [snowLayer, photoLayer];
   hide.show(null);
-  await show.show(photo ? files.photo : files.snow);
+  await show.show(photo ? files.photo : files.snow, photo ? undefined : files.area);
   if (mine !== turn) return;
   show.failed ? busy(null, () => paintMap()) : busy();
 }

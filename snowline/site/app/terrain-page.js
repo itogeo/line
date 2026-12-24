@@ -262,7 +262,7 @@ async function setDate(d) {
   const meta = await mapMeta(d);
   if (mine !== turn) return;
   if (!meta) { note('The snow map for this day is not available.'); return; }
-  const shown = snowLayer.show(layersFor(meta).snow);
+  const files = layersFor(meta), shown = snowLayer.show(files.snow, files.area);
   const cls = await sampleSnow(meta);
   if (mine !== turn) return;
   if (!cls) { note('Some of the snow map did not load. Pick the pass again to retry.'); return; }

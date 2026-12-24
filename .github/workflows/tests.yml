@@ -22,4 +22,4 @@ jobs:
         with:
           python-version: '3.12'
       - run: node --test tests/*.test.mjs
-      - run: pip install -q pytest requests && python -m pytest -q tests
+      - run: pip install -q pytest requests numpy pillow rasterio && python -m pytest -q tests

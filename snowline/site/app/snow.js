@@ -13,7 +13,7 @@ export function layersFor(meta, fill = false) {
   const photo = parts.flatMap(c => (c.truecolor_files || (c.truecolor_file ? [{ file: c.truecolor_file, bounds: c.bounds }] : []))
     .map(f => ({ url: base + f.file, bounds: f.bounds || c.bounds })));
   const snow = (comp?.chunks || parts).map(c => ({ url: base + (c.snow_file || c.file), bounds: c.bounds }));
-  return { snow, photo };
+  return { snow, photo, area: meta.chunks ? meta.bounds : undefined };   // parts of the area with no image were not seen
 }
 export const canFill = meta => !!meta?.latest?.chunks?.length;
 
@@ -22,8 +22,11 @@ export const fillByDefault = meta => canFill(meta) && (meta.coverage_pct ?? 100)
 
 /** How much the map saw, and how much of that was snow. */
 export function cover(meta, fill = false) {
-  const m = fill && canFill(meta) ? meta.latest : meta;
-  return { seen: m.coverage_pct ?? null, snow: m.snow_cover_pct ?? null };
+  if (!fill || !canFill(meta)) return { seen: meta.coverage_pct ?? null, snow: meta.snow_cover_pct ?? null };
+  // Composites made before 2026-12-25 can lack parts of the area and count only the parts they have.
+  const size = b => (b.east - b.west) * (b.north - b.south);
+  const share = Math.min(1, meta.latest.chunks.reduce((a, c) => a + size(c.bounds), 0) / size(meta.bounds));
+  return { seen: meta.latest.coverage_pct * share, snow: meta.latest.snow_cover_pct ?? null };
 }
 
 export const isSnotel = s => s.id.endsWith(':SNTL');

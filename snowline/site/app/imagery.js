@@ -128,6 +128,29 @@ export function snowColors(d, x0, y0, w) {
   }
 }
 
+/** Hatch the parts of the canvas no image covers, so a gap never looks like bare ground. */
+export function hatchGaps(canvas, images, bounds) {
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const gaps = new Path2D();
+  gaps.rect(0, 0, canvas.width, canvas.height);
+  for (const im of images) {
+    const p = strips({ width: 1, height: 1 }, im.bounds, bounds, canvas.width, canvas.height);
+    if (p) gaps.rect(p.x, p.y, p.w, p.h);
+  }
+  const tile = document.createElement('canvas');
+  tile.width = tile.height = 12;
+  const t = tile.getContext('2d'), px = t.createImageData(12, 12);
+  for (let i = 3; i < px.data.length; i += 4) px.data[i] = 60;   // "not seen"
+  snowColors(px.data, 0, 0, 12);
+  t.putImageData(px, 0, 0);
+  ctx.save();
+  ctx.clip(gaps, 'evenodd');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = ctx.createPattern(tile, 'repeat');
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.restore();
+}
+
 /** The class of one spot on one image, by its alpha. null if the image can't be read. */
 export async function alphaAt(image, lon, lat) {
   try {
@@ -162,20 +185,23 @@ export class ImageLayer {
     map.on('moveend', () => { clearTimeout(this.timer); this.timer = setTimeout(() => this.refine(), 150); });
   }
 
-  /** Show these images (from layersFor), or nothing. Resolves when they are painted. */
-  async show(images) {
+  /** Show these images (from layersFor), or nothing. Resolves when they are painted.
+   *  With an area, the parts of it that no image covers are hatched. */
+  async show(images, area) {
     this.stop?.abort();
     this.stopDetail?.abort();
     const stop = this.stop = new AbortController();
     this.on = !!images?.length;
     if (!this.on) { this.drop(this.detail, '-d'); this.drop(this.base, ''); this.images = null; return; }
     this.images = images;
+    this.area = area;
     this.drop(this.detail, '-d');
-    const bounds = union(images.map(i => i.bounds)), key = images.map(i => i.url).join();
+    const bounds = area || union(images.map(i => i.bounds)), key = images.map(i => i.url).join();
     if (this.base.key !== key) {
       const w = Math.min(baseWidth(), Math.round((bounds.east - bounds.west) * NATIVE));
       this.fit(this.base, '', bounds, w);
       this.base.key = '';
+      if (area) { hatchGaps(this.base.canvas, images, bounds); this.refresh(''); }
       this.failed = await paint(this.base.canvas, images, bounds, { smooth: this.smooth, recolor: this.recolor, signal: stop.signal, onStep: () => this.refresh('') });
       if (stop.signal.aborted) return;
       if (!this.failed) this.base.key = key;
@@ -203,6 +229,7 @@ export class ImageLayer {
     const next = { canvas: null };
     next.canvas = document.createElement('canvas');
     next.canvas.width = w; next.canvas.height = heightFor(b, w);
+    if (this.area) hatchGaps(next.canvas, this.images, b);
     await paint(next.canvas, this.images, b, { smooth: this.smooth, recolor: this.recolor, signal: stop.signal });
     if (stop.signal.aborted || !this.on) { next.canvas.width = 0; return; }
     this.drop(this.detail, '-d');
