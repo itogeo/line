@@ -69,6 +69,13 @@ export default {
     // ── SNOW ──────────────────────────────────────────────────────────────────
 
     if (site === 'snow') {
+      // Preview builds of a branch have no R2 storage: read the published tiles,
+      // terrain and wind from the live site, so a preview shows the real map.
+      if (!env.SNOWLINE_BUCKET && host.endsWith('.pages.dev') && request.method === 'GET'
+          && /^\/api\/(tile|terrain|wind)\/[\w./-]+$/.test(effectivePath)) {
+        return fetch('https://line.itogeospatial.com/snow' + effectivePath);
+      }
+
       // R2 tile serving — fall back to git-committed tiles if not in R2
       if (effectivePath.startsWith('/api/tile/')) {
         const tilePath = effectivePath.slice('/api/tile'.length);
