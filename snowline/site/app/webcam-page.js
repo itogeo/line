@@ -1,118 +1,47 @@
-// Webcams page: one card per place, one main picture, a button per view.
-// Pictures load only near the screen, refresh every 2 minutes while on screen,
-// and show "No picture right now" instead of a broken image.
-import { WEBCAMS, camSrc } from './cams.js';
-
-const REFRESH_MS = 120000;
-const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const clock = d => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-
-// "MDT — Clancy (North)" is the Clancy site, looking north. Views of one site share a card.
-const siteName = cam => cam.name.replace(/\s*\([^)]*\)\s*$/, '');
-const viewName = cam => { const m = cam.name.match(/\(([^)]*)\)\s*$/); return m ? cap(m[1]) : ''; };
-
-const sites = new Map();
-for (const cam of WEBCAMS) {
-  const key = siteName(cam);
-  if (!sites.has(key)) sites.set(key, { name: key, group: cam.group, link: cam.link, cams: [] });
-  sites.get(key).cams.push({ ...cam, view: viewName(cam) });
-}
-const SITES = [...sites.values()];
-const GROUPS = [...new Set(SITES.map(s => s.group))];
+// Webcams page: a map of the cameras, and every picture with the time it was taken.
+// Pictures load only near the screen and refresh every 2 minutes while on it.
+import { WEBCAMS } from './cams.js';
+import { createMap, ready } from './basemap.js';
+import { thumb, addCams, spotCams, SPOTS, CAM_LAYERS, REFRESH } from './cam-ui.js';
 
 const $ = id => document.getElementById(id);
-const cards = [];
+const groups = [...new Set(WEBCAMS.map(c => c.group))].map(name => ({ name, cams: WEBCAMS.filter(c => c.group === name) }));
 
-function build(site, i) {
-  const el = document.createElement('article');
-  el.className = site.cams[0].type === 'iframe' ? 'cam video' : 'cam';
-  el.dataset.group = site.group;
-  const multi = site.cams.length > 1;
-  const first = site.cams[0];
-  const video = first.type === 'iframe';
-  el.innerHTML = `
-    <a class="cam-pic" href="${esc(site.link)}" target="_blank" rel="noopener" aria-label="Open the source for ${esc(site.name)}">
-      ${video ? '' : '<img alt="" decoding="async">'}
-      <span class="cam-note ${video ? 'cam-video' : 'cam-none'}">${video ? 'Live video. Tap to watch at the source.' : 'No picture right now'}</span>
-    </a>
-    <div class="cam-body">
-      <div class="cam-head"><h2 class="cam-name">${esc(site.name)}</h2><p class="cam-meta" aria-live="off"></p></div>
-      ${multi ? `<div class="chips views" role="group" aria-label="Choose a direction for ${esc(site.name)}">${site.cams.map((c, k) =>
-        `<button type="button" class="chip" data-view="${k}" aria-pressed="${k === 0}">${esc(c.view || 'View ' + (k + 1))}</button>`).join('')}</div>` : ''}
-    </div>`;
-  const card = { el, site, cur: 0, img: el.querySelector('img'), meta: el.querySelector('.cam-meta'), visible: false, loaded: false, video };
-  if (multi) el.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => show(card, +b.dataset.view)));
-  if (card.img) {
-    card.img.addEventListener('load', () => {
-      el.classList.remove('dead');
-      card.meta.textContent = clock(new Date());
-    });
-    card.img.addEventListener('error', () => {
-      el.classList.add('dead');
-      card.meta.textContent = '';
-    });
-  }
-  cards.push(card);
-  return el;
+// ── Pictures ──
+const seen = new Set();
+const watch = new IntersectionObserver(list => list.forEach(({ target: t, isIntersecting: on }) => {
+  on ? seen.add(t) : seen.delete(t);
+  if (on && !t.loaded) { t.loaded = true; t.load(); }
+}), { rootMargin: '300px 0px' });
+for (const g of groups) {
+  g.el = document.createElement('section');
+  g.el.className = 'cams-group';
+  g.el.innerHTML = '<h2></h2><div></div>';
+  g.el.firstChild.textContent = g.name;
+  for (const c of g.cams) { const t = thumb(c, g.cams, c.name.replace(/^(MDT|FAA|KBZK) — /, '').replace(' — ', ', ')); g.el.lastChild.append(t); watch.observe(t); }
+  $('cams').append(g.el);
 }
+setInterval(() => { if (!document.hidden) seen.forEach(t => t.load()); }, REFRESH);
 
-// Set the picture for the current view. Used on first sight, on refresh and on a view change.
-function load(card) {
-  if (!card.img) return;
-  const cam = card.site.cams[card.cur];
-  card.img.alt = `${card.site.name}${cam.view ? ', looking ' + cam.view.toLowerCase() : ''}`;
-  card.img.src = camSrc(cam, Date.now());
-  card.loaded = true;
-}
-
-function show(card, k) {
-  card.cur = k;
-  card.el.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.view === k)));
-  card.el.querySelector('.cam-pic').href = card.site.cams[k].link;
-  load(card);
-}
-
-// Lazy: a card loads its picture once it is within 400 px of the screen. Only cards on screen refresh.
-const watch = new IntersectionObserver(entries => {
-  for (const e of entries) {
-    const card = cards.find(c => c.el === e.target);
-    if (!card) continue;
-    card.visible = e.isIntersecting;
-    if (card.visible && !card.loaded) load(card);
-  }
-}, { rootMargin: '400px 0px' });
-
-setInterval(() => {
-  if (document.hidden) return;
-  for (const card of cards) if (card.visible && card.img && card.loaded) load(card);
-}, REFRESH_MS);
-
-function filterTo(group) {
-  let places = 0, shown = 0;
-  for (const card of cards) {
-    const on = group === 'all' || card.site.group === group;
-    card.el.hidden = !on;
-    if (on) { places++; shown += card.site.cams.length; }
-  }
-  $('empty').hidden = places > 0;
-  $('count').textContent = `${places} ${places === 1 ? 'place' : 'places'}, ${shown} ${shown === 1 ? 'camera' : 'cameras'}${group === 'all' ? ' in all' : ''}.`;
-  $('areas').querySelectorAll('[data-group]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.group === group)));
-}
-
-function init() {
-  const cams = $('cams');
-  SITES.forEach((s, i) => { const el = build(s, i); cams.appendChild(el); });
-  cards.forEach(c => watch.observe(c.el));
-
-  const areas = $('areas');
-  const chip = (value, label) => `<button type="button" class="chip" data-group="${esc(value)}" aria-pressed="${value === 'all'}">${esc(label)}</button>`;
-  areas.innerHTML = chip('all', 'All areas') + GROUPS.map(g => chip(g, g)).join('');
-  areas.addEventListener('click', e => {
-    const b = e.target.closest('[data-group]');
-    if (b) filterTo(b.dataset.group);
-  });
-  filterTo('all');
-}
-
-init();
+// ── Map ──
+const map = createMap('map', { cooperativeGestures: matchMedia('(pointer: coarse)').matches });
+map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+$('area').innerHTML = ['All areas', ...groups.map(g => g.name)].map(n => `<option>${n}</option>`).join('');
+$('area').onchange = () => {
+  const name = $('area').value, on = groups.filter(g => g.name === name || name === 'All areas'), cams = on.flatMap(g => g.cams);
+  groups.forEach(g => g.el.hidden = !on.includes(g));
+  $('count').textContent = `${cams.length} cameras, roads, airports, ski areas and parks. Open one for the big picture.`;
+  const b = new maplibregl.LngLatBounds();
+  cams.forEach(c => b.extend([c.lon, c.lat]));
+  map.fitBounds(b, { padding: 50, maxZoom: 11, duration: 500 });
+};
+$('area').onchange();
+await ready(map);
+addCams(map);
+map.on('click', e => {
+  const hit = map.queryRenderedFeatures([[e.point.x - 10, e.point.y - 10], [e.point.x + 10, e.point.y + 10]], { layers: CAM_LAYERS })[0];
+  if (!hit) return;
+  const s = SPOTS[hit.properties.i], n = s.cams.length;
+  new maplibregl.Popup({ maxWidth: `${Math.min(innerWidth - 24, n === 1 ? 300 : n === 2 ? 420 : 540)}px`, offset: 10 }).setLngLat([s.lon, s.lat]).setDOMContent(spotCams(hit.properties.i)).addTo(map);
+});
+CAM_LAYERS.forEach(id => { map.on('mouseenter', id, () => map.getCanvas().style.cursor = 'pointer'); map.on('mouseleave', id, () => map.getCanvas().style.cursor = ''); });

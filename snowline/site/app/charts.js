@@ -24,6 +24,6 @@ export function depthChart(history, season, { median, day, width = 340, height =
     ${usual.length > 3 ? `<path d="${path(usual)}" fill="none" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="4 4"/>` : ''}
     ${day && day >= season.start && day <= season.end ? `<line x1="${x(day)}" x2="${x(day)}" y1="${T}" y2="${y(0)}" stroke="var(--ink)" stroke-width="1" opacity=".45"/>` : ''}
     <path d="${path(pts)}" fill="none" stroke="var(--snow)" stroke-width="2" stroke-linejoin="round"/>
-    <circle cx="${x(last.date)}" cy="${y(last.depth_in)}" r="3.5" fill="var(--snow)" stroke="#fff" stroke-width="1.5"/></svg>
+    <circle cx="${x(last.date)}" cy="${y(last.depth_in)}" r="3.5" fill="var(--snow)" stroke="var(--card)" stroke-width="1.5"/></svg>
     ${usual.length > 3 ? '<div class="key"><span><svg width="18" height="8"><path d="M0 4h18" stroke="var(--snow)" stroke-width="2"/></svg>This season</span><span><svg width="18" height="8"><path d="M0 4h18" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="4 4"/></svg>20-year median</span></div>' : ''}</figure>`;
 }

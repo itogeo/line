@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Snow by elevation: Snowline</title>
 <meta name="description" content="Where the snow is by elevation and slope direction in southwest Montana, from each satellite pass, for the whole area or one range.">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0f1a2e">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Snow by elevation: Snowline">
 <meta property="og:description" content="Where the snow is by elevation and slope direction in southwest Montana, from each satellite pass.">
@@ -20,20 +20,22 @@
 </head>
 <body>
 <header class="nav">
-  <a class="nav-brand" href="/snow/">Snowline</a>
+  <a class="nav-brand" href="https://itogeospatial.com">itogeospatial</a>
+  <nav class="nav-links nav-product" aria-label="Maps">
+    <a href="/snow/" aria-current="true">Snow Cover</a>
+    <a href="/river/">River</a>
+  </nav>
   <nav class="nav-links" aria-label="Main">
     <a href="/snow/">Map</a>
-    <a href="/snow/range.html" aria-current="page">Ranges</a>
+    <a href="/snow/range.html">Ranges</a>
+    <a href="/snow/terrain.html" aria-current="page">Terrain</a>
     <a href="/snow/webcam.html">Webcams</a>
-    <a href="/snow/methods.html">About</a>
+    <a href="/snow/metadata.html">Data</a>
+    <a href="/snow/methods.html">Methods</a>
   </nav>
 </header>
 
 <main class="page">
-  <nav class="seg" aria-label="Views">
-    <a href="/snow/range.html">By range</a>
-    <a href="/snow/terrain.html" aria-current="page">By elevation</a>
-  </nav>
 
   <div class="range-head">
     <h1>Snow by elevation</h1>
@@ -67,7 +69,7 @@
 
       <section class="card">
         <h2>Slope direction and elevation</h2>
-        <p class="small muted">Darker wedge = more of that ground has snow. Tap a wedge, or use the buttons below, to show that ground on the map.</p>
+        <p class="small muted">Brighter wedge = more of that ground has snow. Tap a wedge, or use the buttons below, to show that ground on the map.</p>
         <div id="rose" class="rose"></div>
         <p class="sub-head">Direction</p>
         <div id="dirs" class="chips"></div>

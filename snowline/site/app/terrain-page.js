@@ -22,7 +22,7 @@ const MIN_CELLS = 10;   // clear open grid cells (half size) a band or wedge nee
 const SNOW = 2, BARE = 1;   // class codes from snowClass()
 const sum = a => a.reduce((x, y) => x + y, 0);
 const cellKey = (k, r) => k * 10 + r;
-const mix = f => { const a = [229, 240, 251], b = [22, 115, 209], t = Math.max(0, Math.min(1, f)); return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`; };
+const mix = f => { const a = [38, 58, 86], b = [100, 210, 255], t = Math.max(0, Math.min(1, f)); return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`; };
 const cardWidth = id => Math.max(220, Math.min(560, $(id).clientWidth || 300));
 
 const SEL = { cells: new Set(), range: 0 };    // rose cells (aspect × elevation ring) and one area; empty = all
@@ -143,7 +143,7 @@ function renderProfile() {
   const path = rows => rows.map((r, i) => `${i ? 'L' : 'M'}${X(r.f).toFixed(1)},${Y(r.z).toFixed(1)}`).join(' ');
   let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Share of ground with snow by elevation">`;
   for (let ft = 4000; ft <= 12000; ft += 2000) {
-    svg += `<line x1="${pl}" x2="${W - pr}" y1="${Y(ft)}" y2="${Y(ft)}" stroke="#e2e0d9"/>`
+    svg += `<line x1="${pl}" x2="${W - pr}" y1="${Y(ft)}" y2="${Y(ft)}" stroke="rgba(139,189,217,.14)"/>`
       + `<text x="${pl - 6}" y="${Y(ft) + 4}" text-anchor="end">${ft.toLocaleString('en-US')}</text>`;
   }
   for (const f of [0, 0.5, 1]) svg += `<text x="${X(f).toFixed(1)}" y="${H - 6}" text-anchor="${f === 0 ? 'start' : f === 1 ? 'end' : 'middle'}">${f * 100}%</text>`;
@@ -152,13 +152,13 @@ function renderProfile() {
     const [lo, hi] = RINGS[r];
     svg += `<rect x="${pl}" y="${Y(Math.min(hi, zHi))}" width="${W - pl - pr}" height="${Y(Math.max(lo, zLo)) - Y(Math.min(hi, zHi))}" fill="rgba(176,141,87,0.16)"/>`;
   }
-  if (forest.length > 1) svg += `<path d="${path(forest)}" fill="none" stroke="#1d7440" stroke-width="2" stroke-dasharray="4 3"/>`;
-  if (open.length > 1) svg += `<path d="${path(open)}" fill="none" stroke="#1673d1" stroke-width="2.5" stroke-linejoin="round"/>`;
+  if (forest.length > 1) svg += `<path d="${path(forest)}" fill="none" stroke="#69f0ae" stroke-width="2" stroke-dasharray="4 3"/>`;
+  if (open.length > 1) svg += `<path d="${path(open)}" fill="none" stroke="#64d2ff" stroke-width="2.5" stroke-linejoin="round"/>`;
   const t = TS.dates[DATE];
   if (t.snowline_m && !SEL.range) {
     const y = Y(toFt(t.snowline_m));
-    svg += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" stroke="#1b2530" stroke-width="1.3" stroke-dasharray="5 4"/>`
-      + `<text x="${W - pr}" y="${y - 5}" text-anchor="end" style="fill:#1b2530">snow line</text>`;
+    svg += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" stroke="#dbe6f0" stroke-width="1.3" stroke-dasharray="5 4"/>`
+      + `<text x="${W - pr}" y="${y - 5}" text-anchor="end" style="fill:#dbe6f0">snow line</text>`;
   }
   el.innerHTML = `<p class="small muted" style="margin-bottom:4px">Area: ${SEL.range ? esc(CM.ranges[SEL.range]) : 'whole area'}</p>${svg}</svg>`;
 }
@@ -180,7 +180,7 @@ function renderRose() {
     for (let k = 1; k <= 8; k++) {
       const a = (k - 1) * Math.PI / 4, f = cellFrac(k, ri), on = SEL.cells.has(cellKey(k, ri));
       svg += `<path class="cell${on ? ' on' : ''}" data-k="${k}" data-r="${ri}" d="${arc(r0, r1, a - Math.PI / 8, a + Math.PI / 8)}"`
-        + ` fill="${f == null ? '#ecebe5' : mix(f)}" stroke="#ffffff" stroke-width="1"><title>${ASPECT_NAME[COMPASS[k - 1]]}, ${ringName(rg).toLowerCase()}: ${f == null ? 'not enough clear open ground' : Math.round(f * 100) + '% snow'}</title></path>`;
+        + ` fill="${f == null ? '#1b2940' : mix(f)}" stroke="#0f1a2e" stroke-width="1"><title>${ASPECT_NAME[COMPASS[k - 1]]}, ${ringName(rg).toLowerCase()}: ${f == null ? 'not enough clear open ground' : Math.round(f * 100) + '% snow'}</title></path>`;
     }
   });
   for (let k = 1; k <= 8; k++) {

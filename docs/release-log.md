@@ -33,3 +33,4 @@ current state is in `snowline/PLAN.md`.
 2026-10-16 · Ian review 13 · classifier v2 (NDFSI >= 0.39 on forest above the day's snow line; station bench 143 -> 66 missed, 21 -> 28 false); season Oct 1-May 31 (September dropped); area east to -109.0 (Red Lodge); three views (pass / recent / recent clear) + any-pass picker with clear %; wind: hourly RTMA 48 h map + Mesonet station charts (R2 wind/); lidar build dropped for Mapbox shading (theme branch) · reprocess pending Ian · 17/17
 
 - 2026-12-24: Snowline site rebuilt on branch `agent/snowline-mobile`: one panel, phone sheet, MapLibre, images painted one at a time (1,822 MB to 306 MB at phone size). Daily job capped so a slow Mesonet cannot block it. Not merged; Ian reviews first.
+- 2026-12-24: the old look back on the same branch: navy panel, timeline along the bottom, webcam fans and pictures with the time each was taken, base maps. Safari's engine paints a photo day in 6 s, was 22.

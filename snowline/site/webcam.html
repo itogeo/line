@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Webcams: Snowline</title>
-<meta name="description" content="Live pictures from roads, airports, ski areas and parks around southwest Montana, grouped by place. Tap a picture to open its source.">
-<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Live pictures from roads, airports, ski areas and parks around southwest Montana, with the time each one was taken.">
+<meta name="theme-color" content="#0f1a2e">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Webcams: Snowline">
 <meta property="og:description" content="Live pictures from roads, airports, ski areas and parks around southwest Montana, grouped by place.">
@@ -14,37 +14,41 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/snow/img/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/snow/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/snow/lib/maplibre-gl.css">
 <link rel="stylesheet" href="/snow/app/site.css">
 <link rel="stylesheet" href="/snow/app/webcam.css">
 </head>
 <body>
 <header class="nav">
-  <a class="nav-brand" href="/snow/">Snowline</a>
+  <a class="nav-brand" href="https://itogeospatial.com">itogeospatial</a>
+  <nav class="nav-links nav-product" aria-label="Maps">
+    <a href="/snow/" aria-current="true">Snow Cover</a>
+    <a href="/river/">River</a>
+  </nav>
   <nav class="nav-links" aria-label="Main">
     <a href="/snow/">Map</a>
     <a href="/snow/range.html">Ranges</a>
+    <a href="/snow/terrain.html">Terrain</a>
     <a href="/snow/webcam.html" aria-current="page">Webcams</a>
-    <a href="/snow/methods.html">About</a>
+    <a href="/snow/metadata.html">Data</a>
+    <a href="/snow/methods.html">Methods</a>
   </nav>
 </header>
 
-<main class="page">
-  <h1>Webcams</h1>
-  <p class="lede">Live pictures from roads, airports, ski areas and parks around southwest Montana. Tap a picture to open its source.</p>
-
-  <div class="chips" id="areas" role="group" aria-label="Show an area"></div>
-
-  <p class="small muted" id="count" role="status"></p>
-  <div class="cams" id="cams"></div>
-  <p class="card" id="empty" hidden>No cameras to show for this area.</p>
-
-  <div class="foot">
-    <a href="/snow/">See the webcams on the map</a>
-    <span>Pictures are the owners' own cameras. Snowline shows them without changing them. A picture refreshes about every 2 minutes while it is on screen, and the time shown is when your browser loaded it.</span>
+<main>
+  <div id="map" aria-label="Map of the webcams"></div>
+  <div class="page">
+    <div class="cams-head"><div><h1>Live cameras</h1><p class="lede" id="count" role="status"></p></div>
+      <label><span class="small muted">Area</span><select id="area" class="select"></select></label></div>
+    <div id="cams"></div>
+    <div class="foot">
+      <span>The time on each picture is when the camera took it, in Montana time. Amber means more than three hours old. Pictures refresh every 2 minutes while on screen. FAA cameras also keep about six hours of earlier pictures: open one and drag the slider.</span>
+      <span>Sources: Montana 511 (Montana DOT), FAA WeatherCams, National Park Service, ski areas and local stations. Big Sky and Cooke City stills come from YouTube, which gives no time. <a href="https://github.com/itogeo/line/blob/main/snowline/site/app/cams.js" target="_blank" rel="noopener">Camera list</a>.</span>
+    </div>
   </div>
-  <p class="small muted">Camera list: <a href="https://github.com/itogeo/line/blob/main/snowline/site/app/cams.js" target="_blank" rel="noopener">cams.js</a>, checked 2026-10-14. Sources: Montana 511 (Montana DOT), FAA WeatherCams, National Park Service, and the ski areas and local stations listed on each card.</p>
 </main>
 
+<script src="/snow/lib/maplibre-gl.js"></script>
 <script type="module" src="/snow/app/webcam-page.js"></script>
 </body>
 </html>

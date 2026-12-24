@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>How the snow map is made: Snowline</title>
 <meta name="description" content="How Snowline turns free Sentinel-2 satellite pictures into a daily snow map of southwest Montana, how it is checked against ground stations, and what it cannot see.">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0f1a2e">
 <meta property="og:type" content="website">
 <meta property="og:title" content="How the snow map is made: Snowline">
 <meta property="og:description" content="How Snowline turns free satellite pictures into a daily snow map, how it is checked against ground stations, and what it cannot see.">
@@ -19,21 +19,23 @@
 </head>
 <body>
 <header class="nav">
-  <a class="nav-brand" href="/snow/">Snowline</a>
+  <a class="nav-brand" href="https://itogeospatial.com">itogeospatial</a>
+  <nav class="nav-links nav-product" aria-label="Maps">
+    <a href="/snow/" aria-current="true">Snow Cover</a>
+    <a href="/river/">River</a>
+  </nav>
   <nav class="nav-links" aria-label="Main">
     <a href="/snow/">Map</a>
     <a href="/snow/range.html">Ranges</a>
+    <a href="/snow/terrain.html">Terrain</a>
     <a href="/snow/webcam.html">Webcams</a>
-    <a href="/snow/methods.html" aria-current="page">About</a>
+    <a href="/snow/metadata.html">Data</a>
+    <a href="/snow/methods.html" aria-current="page">Methods</a>
   </nav>
 </header>
 
 <main class="page">
   <h1>How the snow map is made</h1>
-  <nav class="seg" aria-label="About pages">
-    <a href="/snow/methods.html" aria-current="page">How it works</a>
-    <a href="/snow/metadata.html">Data</a>
-  </nav>
 
   <p class="lede">Snowline turns free satellite pictures into a map of where the snow is. Here is what it shows, how often it updates, what it cannot see, and how well it matches the ground stations.</p>
 
@@ -45,7 +47,7 @@
       <span><i class="sw unseen"></i>No picture that day</span>
     </div>
     <p>Blue is snow that the satellite saw. Grey is cloud. Cloud hides the ground, so the map cannot say what is under it. Where the plain map shows through, the ground was bare. Hatched areas had no picture that day, usually because the satellite's strip did not cover them.</p>
-    <p>Turn on <strong>See past the clouds</strong> to fill cloud and gaps with the newest clear look from the last 10 days. A spot filled that way can be up to 10 days old.</p>
+    <p>Choose <strong>Clouds filled in</strong> to fill cloud and gaps with the newest clear look from the last 10 days. A spot filled that way can be up to 10 days old.</p>
   </section>
 
   <section class="card" aria-labelledby="h-often">

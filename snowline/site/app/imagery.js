@@ -94,7 +94,16 @@ export async function paint(canvas, images, bounds, { smooth = true, recolor, on
           ctx.imageSmoothingEnabled = smooth;
           ctx.imageSmoothingQuality = 'medium';
           if (!im.over) ctx.clearRect(p.x, p.y, p.w, p.h);
-          for (const r of p.rows) ctx.drawImage(bmp, p.sx - cx, r.sy - cy, p.sw, r.sh, p.x, r.y, p.w, r.h);
+          // To the right width once, every row kept, then the rows to their places. Cutting each strip from the
+          // full image made Safari pay for all 12 megapixels every time: 22 s for a day with its photo, against 6 this way (2026-12-24).
+          const top = Math.floor(p.rows[0].sy), tall = Math.ceil(p.rows.at(-1).sy + p.rows.at(-1).sh) - top;
+          const mid = document.createElement('canvas');
+          mid.width = p.w; mid.height = tall;
+          const m = mid.getContext('2d', { willReadFrequently: true });
+          m.imageSmoothingEnabled = smooth; m.imageSmoothingQuality = 'medium';
+          m.drawImage(bmp, p.sx - cx, top - cy, p.sw, tall, 0, 0, p.w, tall);
+          for (const r of p.rows) ctx.drawImage(mid, 0, r.sy - top, p.w, r.sh, p.x, r.y, p.w, r.h);
+          mid.width = mid.height = 0;
           if (recolor) {
             const px = ctx.getImageData(p.x, p.y, p.w, p.h);
             recolor(px.data, p.x, p.y, p.w);
@@ -114,16 +123,16 @@ export async function paint(canvas, images, bounds, { smooth = true, recolor, on
   return failed;
 }
 
-/** Snow classes to map colours: blue snow, soft grey cloud, hatching where nothing was seen, clear ground. */
+/** Snow classes to map colours: ice blue snow, grey cloud, hatching where nothing was seen, clear ground. */
 export function snowColors(d, x0, y0, w) {
   for (let i = 0, n = 0; i < d.length; i += 4, n++) {
     const a = d[i + 3];
     if (a === 0) continue;
-    if (a > 180) { d[i] = 22; d[i + 1] = 115; d[i + 2] = 209; d[i + 3] = 190; }                       // snow
-    else if (a > 140 || (a > 80 && a < 110)) { d[i] = 170; d[i + 1] = 174; d[i + 2] = 181; d[i + 3] = 200; }  // cloud
+    if (a > 180) { d[i] = 48; d[i + 1] = 170; d[i + 2] = 250; d[i + 3] = 215; }                       // snow
+    else if (a > 140 || (a > 80 && a < 110)) { d[i] = 128; d[i + 1] = 130; d[i + 2] = 140; d[i + 3] = 200; }  // cloud
     else {                                                                                             // not seen
       const on = (x0 + n % w + y0 + (n / w | 0)) % 12 < 2;
-      d[i] = 110; d[i + 1] = 115; d[i + 2] = 122; d[i + 3] = on ? 130 : 28;
+      d[i] = 45; d[i + 1] = 55; d[i + 2] = 72; d[i + 3] = on ? 150 : 70;
     }
   }
 }
@@ -265,7 +274,7 @@ export class ImageLayer {
   mount(slot, suffix) {
     const id = this.id + suffix, m = this.map;
     if (!m.getSource(id)) m.addSource(id, { type: 'canvas', canvas: slot.canvas, coordinates: corners(slot.bounds), animate: false });
-    if (!m.getLayer(id)) m.addLayer({ id, type: 'raster', source: id, paint: { 'raster-opacity': this.opacity, 'raster-fade-duration': 0, 'raster-resampling': 'linear' } }, m.getLayer(this.before) ? this.before : undefined);
+    if (!m.getLayer(id)) m.addLayer({ id, type: 'raster', source: id, paint: { 'raster-opacity': this.opacity, 'raster-fade-duration': 0, 'raster-resampling': 'linear' } }, [this.before].flat().find(l => l && m.getLayer(l)));
   }
   refresh(suffix) { const s = this.map.getSource(this.id + suffix); if (s) { s.play(); s.pause(); } }
   drop(slot, suffix) {

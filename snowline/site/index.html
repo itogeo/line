@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Snowline: where the snow is in southwest Montana</title>
 <meta name="description" content="A free daily map of snow cover around Bozeman, Big Sky and Cooke City, from satellite images, with snow depth from ground stations.">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0f1a2e">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Snowline: where the snow is in southwest Montana">
 <meta property="og:description" content="A free daily map of snow cover from satellite images, with snow depth from ground stations.">
@@ -22,59 +22,49 @@
 </head>
 <body class="map-page">
 <header class="nav">
-  <a class="nav-brand" href="/snow/">Snowline</a>
+  <a class="nav-brand" href="https://itogeospatial.com">itogeospatial</a>
+  <nav class="nav-links nav-product" aria-label="Maps">
+    <a href="/snow/" aria-current="true">Snow Cover</a>
+    <a href="/river/">River</a>
+  </nav>
   <nav class="nav-links" aria-label="Main">
     <a href="/snow/" aria-current="page">Map</a>
     <a href="/snow/range.html">Ranges</a>
+    <a href="/snow/terrain.html">Terrain</a>
     <a href="/snow/webcam.html">Webcams</a>
-    <a href="/snow/methods.html">About</a>
+    <a href="/snow/metadata.html">Data</a>
+    <a href="/snow/methods.html">Methods</a>
   </nav>
 </header>
 
 <main>
   <h1 class="sr">Snow cover map of southwest Montana</h1>
   <div id="map" aria-label="Snow map"></div>
-  <div id="busy" role="status" aria-live="polite" hidden><span class="ito" aria-hidden="true"><img class="base" src="/snow/img/ito-base.png" alt=""><img class="sat" src="/snow/img/ito-sat.png" alt=""></span><span>Loading snow map</span></div>
 
   <section id="panel" aria-label="Snow map details" data-size="peek">
     <button id="grip" type="button" aria-label="Show more" aria-expanded="false"><i></i></button>
-
     <div id="home">
       <div id="peek">
-        <div class="day">
-          <button type="button" id="prev" class="step" aria-label="Earlier map">‹</button>
-          <label class="day-pick"><span class="sr">Choose a day</span><select id="day"></select><b id="day-name">Loading…</b><small id="day-age"></small></label>
-          <button type="button" id="next" class="step" aria-label="Later map">›</button>
-        </div>
+        <div class="brand"><b>Snow Cover</b><span>SW Montana</span><button type="button" id="hide-panel" aria-label="Hide this panel">‹</button></div>
+        <div class="when"><b id="day-name">Loading…</b><span id="day-age" class="badge"></span></div>
         <p id="headline"></p>
-        <div class="seg" role="group" aria-label="What the map shows">
-          <button type="button" id="show-snow" aria-pressed="true">Snow map</button>
-          <button type="button" id="show-photo" aria-pressed="false">Satellite photo</button>
-        </div>
-        <div class="key" id="key">
-          <span><i class="sw snow"></i>Snow</span><span><i class="sw cloud"></i>Cloud</span><span><i class="sw unseen"></i>Not seen</span>
+        <div class="big-btns" role="group" aria-label="What the map shows">
+          <button type="button" id="show-photo" aria-pressed="false">Photo</button>
+          <button type="button" id="show-snow" aria-pressed="true">Snow</button>
         </div>
       </div>
       <div id="more">
-        <label class="switch" id="fill-row"><input type="checkbox" id="fill" role="switch"><i></i><span><b>See past the clouds</b><small>Fill cloud and gaps with the newest clear look from the last 10 days</small></span></label>
-        <div class="block">
-          <h2>Add to the map</h2>
-          <div class="chips">
-            <button type="button" class="chip" data-layer="stations" aria-pressed="true">Snow depth</button>
-            <button type="button" class="chip" data-layer="cams" aria-pressed="false">Webcams</button>
-            <button type="button" class="chip" data-layer="wind" aria-pressed="false">Wind</button>
-            <button type="button" class="chip" data-layer="tilt" aria-pressed="false">3D</button>
-          </div>
-          <div id="wind-bar" hidden>
-            <input type="range" id="wind-hour" min="0" max="47" value="47" aria-label="Wind map hour">
-            <span id="wind-time" class="small"></span>
-          </div>
+        <div class="seg" id="views" role="group" aria-label="Which passes">
+          <button type="button" id="view-pass" aria-pressed="true">This pass alone</button>
+          <button type="button" id="view-fill" aria-pressed="false">Clouds filled in</button>
         </div>
-        <div class="block">
-          <div class="head"><h2 id="season-name">This season</h2><button type="button" id="play" class="chip" aria-pressed="false">Play</button></div>
-          <div id="strip"></div>
-        </div>
-        <div class="block rows" id="facts"></div>
+        <p class="small muted" id="view-note"></p>
+        <div class="block" id="next-box"><h2>Next passes, and how much they cover</h2><div class="passes" id="next"></div></div>
+        <a class="line-link" id="snowline" href="/snow/terrain.html"></a>
+        <div class="block"><h2>Snow depth by range</h2><p class="small muted">Average of the snow stations, and the change in 7 days.</p><div id="ranges"></div></div>
+        <details id="season-box"><summary>Season snow depth</summary><div id="season-chart"></div></details>
+        <details id="wind-box"><summary>Wind, last 48 hours</summary><div id="wind-list"></div></details>
+        <details><summary>Ground check</summary><div class="rows" id="facts"></div></details>
         <div class="foot">
           <a href="/snow/methods.html">How it works</a><button type="button" class="link" id="say">Send feedback</button>
           <a href="https://buymeacoffee.com/itogeo" target="_blank" rel="noopener">Buy me a coffee</a>
@@ -84,6 +74,41 @@
       </div>
     </div>
     <div id="detail" hidden></div>
+  </section>
+  <button type="button" id="show-panel" class="tool" hidden aria-label="Show the panel">☰</button>
+
+  <div id="tools">
+    <div class="bases" role="group" aria-label="Base map">
+      <button type="button" data-base="dark" aria-pressed="false">Dark</button><button type="button" data-base="topo" aria-pressed="true">Topo</button><button type="button" data-base="sat" aria-pressed="false">Sat</button>
+    </div>
+    <div id="layers">
+      <button type="button" id="layers-open" class="tool" aria-expanded="false" aria-controls="layer-list">Layers</button>
+      <div id="layer-list" hidden>
+        <label class="switch"><input type="checkbox" data-layer="stations" checked><i></i>Snow stations</label>
+        <label class="switch"><input type="checkbox" data-layer="cams" checked><i></i>Webcams</label>
+        <label class="switch"><input type="checkbox" data-layer="wind"><i></i>Wind</label>
+        <label class="switch"><input type="checkbox" data-layer="relief" checked><i></i>Terrain shading</label>
+        <label class="switch"><input type="checkbox" data-layer="tilt"><i></i>3D mountains</label>
+        <label class="fade">Snow strength<input type="range" id="snow-fade" min="20" max="100" value="75"></label>
+      </div>
+    </div>
+  </div>
+
+  <div id="legend" class="key">
+    <span><i class="sw snow"></i>Snow</span><span><i class="sw cloud"></i>Cloud</span><span><i class="sw unseen"></i>Not seen</span>
+    <span class="wide"><i class="ramp"></i>Stations, least to most snow</span><span class="wide"><i class="fan"></i>Webcam</span>
+  </div>
+  <div id="wind-bar" hidden><b>Wind</b><input type="range" id="wind-hour" min="0" max="47" value="47" aria-label="Wind map hour"><span id="wind-time"></span></div>
+  <div id="busy" role="status" aria-live="polite" hidden><span class="ito" aria-hidden="true"><img class="base" src="/snow/img/ito-base.png" alt=""><img class="sat" src="/snow/img/ito-sat.png" alt=""></span><span>Loading snow map</span></div>
+
+  <section id="timeline" aria-label="Choose a day">
+    <label class="tl-box tl-season"><span class="sr">Season</span><select id="season"></select></label>
+    <button type="button" id="prev" class="tl-box" aria-label="Earlier map">◀</button>
+    <label class="tl-date"><span class="sr">Choose a day from a list</span><select id="day"></select><b id="tl-date"></b></label>
+    <button type="button" id="next-day" class="tl-box" aria-label="Later map">▶</button>
+    <div id="strip"></div>
+    <button type="button" id="play" class="tl-box" aria-pressed="false" aria-label="Play the season">▶▶</button>
+    <p class="tl-key"><span><i class="d clear"></i>snow map, mostly clear</span><span><i class="d part"></i>partly</span><span><i class="d dim"></i>little seen</span><span><i class="t"></i>too cloudy</span><span><i class="r"></i>next pass</span></p>
   </section>
 </main>
 

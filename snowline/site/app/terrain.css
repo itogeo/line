@@ -17,11 +17,11 @@
 .map-note { margin-top: 8px; font-size: var(--t-s); color: var(--warn); }
 
 /* Map */
-#map { height: 45vh; min-height: 280px; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); background: #e8e6df; }
+#map { height: 45vh; min-height: 280px; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); background: var(--paper); }
 
 /* Keys: the same swatch shapes as the rest of the site, plus two line samples */
-.sw.line-snow { height: 3px; width: 18px; border-radius: 2px; background: #1673d1; }
-.sw.line-forest { height: 0; width: 18px; border-radius: 0; background: none; border-top: 2px dashed #1d7440; }
+.sw.line-snow { height: 3px; width: 18px; border-radius: 2px; background: #64d2ff; }
+.sw.line-forest { height: 0; width: 18px; border-radius: 0; background: none; border-top: 2px dashed #69f0ae; }
 .key span { align-items: center; }
 
 /* Profile and rose: drawn at the width they are shown, so their 12 px text stays 12 px */

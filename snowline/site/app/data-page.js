@@ -34,7 +34,7 @@ async function agreement() {
   box.innerHTML = `
     <p><span class="big">${pct}%</span></p>
     <p>${ag.toLocaleString('en-US')} of ${ev.toLocaleString('en-US')} station checks agreed with the map this season (${s.label}), on ${rows.length} days. Each pass is counted on its own. In ${miss} checks the map missed snow, and in ${fs} it showed snow on bare ground.</p>
-    ${le ? `<p class="muted small">With <strong>See past the clouds</strong>, the latest view agrees on ${Math.round(la / le * 100)}% of ${le.toLocaleString('en-US')} checks. It can check more stations because it sees more of the area.</p>` : ''}
+    ${le ? `<p class="muted small">With <strong>Clouds filled in</strong>, the latest view agrees on ${Math.round(la / le * 100)}% of ${le.toLocaleString('en-US')} checks. It can check more stations because it sees more of the area.</p>` : ''}
     <div class="table-wrap"><table class="stack">
       <thead><tr><th scope="col">Date</th><th scope="col" class="n">Stations</th><th scope="col" class="n">Agree</th><th scope="col" class="n">Missed</th><th scope="col" class="n">False snow</th></tr></thead>
       <tbody>${recent.map(([dt, v]) => `<tr>
@@ -263,7 +263,7 @@ function renderHistory() {
   });
   for (const l of labels) {
     if (l === cur || l === prev || !bins[l].length) continue;
-    g += `<path d="${path(bins[l])}" fill="none" stroke="#a4a9b0" stroke-width="1.2" opacity=".7"/>`;
+    g += `<path d="${path(bins[l])}" fill="none" stroke="#6f8398" stroke-width="1.2" opacity=".7"/>`;
   }
   if (prev && bins[prev]?.length) g += `<path d="${path(bins[prev])}" fill="none" stroke="var(--ink-2)" stroke-width="1.8" stroke-dasharray="5 4"/>`;
   const curPts = bins[cur] || [];
@@ -274,7 +274,7 @@ function renderHistory() {
   box.innerHTML = `<svg class="hist" viewBox="0 0 ${W} ${H}" role="img" aria-label="Weekly snow share by season, ${esc(cur)} highlighted">${g}</svg>
     <div class="key"><span><svg width="18" height="8" aria-hidden="true"><path d="M0 4h18" stroke="var(--snow)" stroke-width="2.6"/></svg>${esc(cur)} (this season${curPts.length ? `, ${curPts.length} ${curPts.length === 1 ? 'week' : 'weeks'} so far` : ', no clear weeks yet'})</span>
       ${prev ? `<span><svg width="18" height="8" aria-hidden="true"><path d="M0 4h18" stroke="var(--ink-2)" stroke-width="1.8" stroke-dasharray="5 4"/></svg>${esc(prev)}</span>` : ''}
-      <span><svg width="18" height="8" aria-hidden="true"><path d="M0 4h18" stroke="#a4a9b0" stroke-width="1.2"/></svg>Earlier seasons</span></div>`;
+      <span><svg width="18" height="8" aria-hidden="true"><path d="M0 4h18" stroke="#6f8398" stroke-width="1.2"/></svg>Earlier seasons</span></div>`;
 }
 
 // ── Shared: old #tab= links land on their section; #anchors inside a closed <details> open it ──

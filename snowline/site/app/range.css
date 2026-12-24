@@ -17,7 +17,7 @@
 @media (min-width: 720px) { .range-rows { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); } }
 
 /* Map */
-#map { position: relative; height: 45vh; min-height: 280px; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); background: #e8e6df; }
+#map { position: relative; height: 45vh; min-height: 280px; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); background: var(--paper); }
 .map-note { margin-top: 8px; font-size: var(--t-s); color: var(--warn); }
 .map-tools { display: grid; gap: 12px; margin-top: 12px; }
 

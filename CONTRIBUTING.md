@@ -68,7 +68,9 @@ Plain HTML, CSS and ES modules, no build step. All pages share `snowline/site/ap
 | `snow.js`, `dates.js` | What the data means: pure functions, tested |
 | `imagery.js` | Paints the 4000 x 3000 images into one small canvas, one image at a time. **Never add a snow or photo tile as an `<img>` or a map image source**: 12 of them take 576 MB, which is what crashed phones. |
 | `basemap.js` | The base map and `createMap()` |
-| `charts.js`, `wind.js`, `cams.js` | Charts, wind, the webcam list |
+| `timeline.js` | The season along the bottom of the map |
+| `cams.js`, `cam-ui.js` | The webcam list; its map layer, picture cards and viewer |
+| `charts.js`, `wind.js`, `ranges.js` | Charts, wind, which range each snow station is in |
 | `*-page.js`, `*.css` | One pair per page |
 
 ## How changes reach the site

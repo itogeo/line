@@ -50,35 +50,46 @@ of the deploy.
 
 ## Site (`snowline/site/`)
 
-Rebuilt 2026-12-24 (Ian: "simple easy to use", works on every phone). Plain HTML,
-CSS and ES modules in `app/`, no build step. The map is MapLibre on OpenFreeMap and
-AWS Terrain Tiles, so there is no Mapbox token or bill. Four menu items: Map, Ranges
-(with "By elevation", `terrain.html`), Webcams, About (`methods.html`, with "Data",
-`metadata.html`). Old addresses and `#date=`, `#map=`, `#view=latest` links still work.
+Rebuilt 2026-12-24, then given back the old look the same day (Ian: "I liked the look of the
+old site", "timeline on bottom", "better at seeing webcams"). Navy panels, the season along the
+bottom, webcam fans on the map, station dots coloured by depth, Dark / Topo / Sat base maps.
+Underneath it is the rebuild: plain HTML, CSS and ES modules in `app/`, no build step, MapLibre on
+OpenFreeMap, AWS Terrain Tiles and USGS imagery, so no Mapbox token or bill. Fonts are in
+`lib/fonts/`. Old addresses and `#date=`, `#map=`, `#view=latest` links still work.
 
 | Page | What |
 |---|---|
-| `index.html` | The map and one panel (a bottom sheet on phones). Opens on the newest pass, filled from the last 10 days when that pass saw under half the area. Tapping a station, webcam, wind arrow or any spot opens it in the panel. |
+| `index.html` | The map, a panel (a sheet on phones), and the timeline (`app/timeline.js`). Opens on the newest pass, filled from the last 10 days when that pass saw under half the area. Tapping a station, webcam, wind arrow or any spot opens a popup, or the sheet on phones. Snow over the photo on big screens; phones start with the snow alone. |
 | `range.html` | One range (GNFAC forecast zone) at a time, with an overview of all of them |
 | `terrain.html` | Snow by elevation band and slope direction |
-| `webcam.html` | Webcams by area (`app/cams.js`) |
+| `webcam.html` | Map of the cameras and every picture, by area (`app/cams.js`, `app/cam-ui.js`) |
 | `methods.html` | What the map shows, what it can't see, how it is made |
 | `metadata.html` | Stations, passes, history, downloads |
 
-**Memory.** Tiles are 4000 x 3000, 48 MB each decoded. `app/imagery.js` decodes one at
-a time into one canvas. Measured 2026-12-24, headless Chrome at phone size, all page
-and graphics processes: old map 1,822 MB at peak, new map 306 MB (blank tab about
-100). Stepping through 16 days of photos stays at 350 to 373 MB. Not yet measured on
-a real phone.
+**Memory and speed.** Tiles are 4000 x 3000, 48 MB each decoded. `app/imagery.js` decodes one at a
+time into one canvas. Measured 2026-12-24, headless Chrome at phone size, page and graphics processes:
+old map 1,822 MB at peak, new map 363 MB, 392 to 444 MB with the photo on too (blank tab about 100). In
+Safari's engine on a desktop the snow shows in about 2 s and the photo in 6. Not yet measured on a real phone.
+
+**Timeline.** One column a day, Oct 1 to ten days past today (a past season is shown whole). Dots are
+days with a map, brighter when more was clear; ticks are passes too cloudy to map; rings are passes to
+come. A click picks the nearest map day; with a mouse, dragging scrubs and the map loads when it rests.
+Phones get at least 16 px a day and flick sideways. Basis: Schwab et al., CHI 2019 (keep the strip long,
+show little context for short hops) and foto-webcam.eu (load the picture on release).
+
+**Webcam times.** `/snow/api/camtimes` reads each picture's own time (the host's Last-Modified, or the
+FAA API); amber means over three hours old. `/snow/api/faahistory` lists about six hours of FAA pictures
+for the slider in the viewer. YouTube stills carry no time. Snowline stores no webcam pictures, so there
+is no "webcam on this date"; that would need an archive.
 
 **Alignment.** The old map stretched each lon/lat image between its corners, which put
 the middle of each image about 200 m off north to south. `imagery.js` re-spaces the
 rows; `tests/site.test.mjs` checks it. The data and the SNOTEL check were never affected.
 
-**Removed in the rebuild:** the satellite-orbit animation, "draw an area to request",
-the "most recent composite" view that keeps newer cloud (the clear one stays as "See
-past the clouds"), the usual-snow and forest layers (both cover only the old, smaller
-area), and the dark and satellite base maps. The data files and scripts are still here.
+**Removed in the rebuild:** the satellite-orbit animation, "draw an area to request", the "most recent
+composite" view that keeps newer cloud (the clear one stays as "Clouds filled in"), the strip-edge line,
+and the usual-snow and forest layers (both cover only the old, smaller area). The data files and scripts
+are still here.
 
 ## Open work
 

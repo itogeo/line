@@ -155,11 +155,11 @@ function snowCard(r, el) {
   rows.forEach((x, i) => {
     const y = 3 + i * RH;
     if (x.z % 300 === 0) bars += `<text x="${L - 6}" y="${y + 12}" text-anchor="end">${(Math.round(toFt(x.z) / 100) * 100).toLocaleString('en-US')}</text>`;
-    bars += `<rect x="${L}" y="${y}" width="${bw}" height="${BH}" rx="3" fill="#ecebe5"/>`;
+    bars += `<rect x="${L}" y="${y}" width="${bw}" height="${BH}" rx="3" fill="rgba(139,189,217,.12)"/>`;
     if (x.f == null) return;
-    bars += `<rect x="${L}" y="${y}" width="${(bw * x.f).toFixed(1)}" height="${BH}" rx="3" fill="#1673d1"/>`;
+    bars += `<rect x="${L}" y="${y}" width="${(bw * x.f).toFixed(1)}" height="${BH}" rx="3" fill="#64d2ff"/>`;
     const fw = x.fc >= S.RS.min_band_px ? x.fs / x.fc : null;
-    if (fw != null) bars += `<circle cx="${(L + bw * fw).toFixed(1)}" cy="${y + BH / 2}" r="3.5" fill="#1d7440" stroke="#fff" stroke-width="1"/>`;
+    if (fw != null) bars += `<circle cx="${(L + bw * fw).toFixed(1)}" cy="${y + BH / 2}" r="3.5" fill="#69f0ae" stroke="#0f1a2e" stroke-width="1"/>`;
     bars += `<text x="${W - 2}" y="${y + 12}" text-anchor="end">${Math.round(100 * x.f)}%</text>`;
   });
   let line = '';
@@ -167,7 +167,7 @@ function snowCard(r, el) {
     const idx = rows.findIndex(x => x.z <= r.snowline_m && r.snowline_m < x.z + S.RS.band_m);
     if (idx >= 0) {
       const frac = (r.snowline_m - rows[idx].z) / S.RS.band_m, y = 3 + idx * RH + (1 - frac) * BH;
-      line = `<line x1="${L - 2}" x2="${W - PR + 4}" y1="${y}" y2="${y}" stroke="#1b2530" stroke-width="1.3" stroke-dasharray="4 3"/>`;
+      line = `<line x1="${L - 2}" x2="${W - PR + 4}" y1="${y}" y2="${y}" stroke="#dbe6f0" stroke-width="1.3" stroke-dasharray="4 3"/>`;
     }
   }
   const svg = H > 6 ? `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Share of open ground with snow, by elevation">${bars}${line}</svg>` : '';
@@ -185,7 +185,7 @@ function snowCard(r, el) {
   }
   const minBand = (S.RS.min_band_px * S.RS.pixel_m2 / 1e6).toFixed(1), minCell = (S.RS.min_cell_px * S.RS.pixel_m2 / 1e6).toFixed(2);
   el.innerHTML = `<p class="src">Each bar is one 100 m band of elevation, top to bottom. Bar = share of open ground (not under trees) with snow. `
-    + `<span class="dot" style="background:#1d7440"></span>forest, where trees hide the snow, reads low. A dashed line marks the snow line, when there is one.</p>`
+    + `<span class="dot" style="background:#69f0ae"></span>forest, where trees hide the snow, reads low. A dashed line marks the snow line, when there is one.</p>`
     + svg
     + `${change}`
     + `<p class="sub-head">Snow line by slope direction</p>`

@@ -119,3 +119,40 @@ test('wind summary finds the strongest gust and where it blew from', () => {
   assert.equal(r.gust.mph, 30); assert.equal(r.from, 'west'); assert.equal(r.rows.length, 2);
   assert.equal(W.summary({ obs: [] }, 48, now), null);
 });
+
+const T = await import(A + 'timeline.js'), C = await import(A + 'cam-ui.js'), R = await import(A + 'ranges.js');
+const strip = extra => T.timelineDays({ season: D.seasonOf('2026-12-24'), dates: ['2026-12-18', '2026-12-22', '2026-12-23'], stats: { '2026-12-22': [100, 60] },
+  passes: [{ dt: '2026-12-21' }, { dt: '2026-12-22' }], next: [{ date: '2026-12-25', pct: 81 }], today: '2026-12-24', ...extra });
+test('the timeline marks maps, cloudy passes, today and passes to come', () => {
+  const days = strip(), kind = d => days.find(x => x.date === d)?.kind;
+  assert.equal(days[0].date, '2026-10-01'); assert.equal(days.at(-1).date, '2027-01-03');           // ten days past today
+  assert.deepEqual(['2026-12-21', '2026-12-22', '2026-12-24', '2026-12-25'].map(kind), ['cloudy', 'map', '', 'next']);
+  assert.ok(days.find(x => x.date === '2026-12-24').today);
+  assert.equal(strip({ season: D.seasonOf('2026-01-01') }).at(-1).date, '2026-05-31');               // a past season is shown whole
+});
+test('a tap anywhere on the timeline picks the closest day with a map', () => {
+  const days = strip(), i = days.find(d => d.date === '2026-12-18').i;
+  assert.equal(T.nearestMap(days, i + 1.2).date, '2026-12-18');
+  assert.equal(T.nearestMap(days, i + 60).date, '2026-12-23');
+  assert.equal(T.nearestMap([], 3), null);
+});
+test('day numbers never touch, and the chosen day always has one', () => {
+  const days = strip(), got = T.dayLabels(days, 10, '2026-12-22').map(d => d.date);
+  assert.ok(got.includes('2026-12-22') && !got.includes('2026-12-23'));
+  for (const a of got) for (const b of got) assert.ok(a === b || Math.abs(D.daysBetween(a, b)) * 10 >= 21);
+});
+test('a webcam picture says when it was taken, and old ones say so', () => {
+  const now = Date.parse('2026-12-24T20:00:00Z'), t = s => C.taken(s, now);
+  assert.deepEqual(t('2026-12-24T19:52:00Z'), { text: '12:52 PM, 8 min ago', old: false });
+  assert.deepEqual(t('2026-12-24T15:00:00Z'), { text: '8:00 AM, 5 hours ago', old: true });
+  assert.deepEqual(t('2026-10-21T19:11:00Z'), { text: 'Oct 21, 1:11 PM', old: true });
+  assert.deepEqual(t(null), { text: '', old: false });
+});
+test('every camera is on the map once', () => {
+  assert.equal(C.SPOTS.reduce((n, s) => n + s.cams.length, 0), (new Set(C.SPOTS.flatMap(s => s.cams))).size);
+  assert.ok(C.SPOTS.every(s => s.title && Number.isFinite(s.lat) && Number.isFinite(s.lon)));
+});
+test('every snow station is in one range', () => {
+  const st = json('data/snotel_season.json').stations.filter(S.isSnotel), groups = R.byRange(st);
+  assert.equal(groups.reduce((n, [, l]) => n + l.length, 0), st.length);
+});
