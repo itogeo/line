@@ -1,4 +1,4 @@
-/* The map page: a map, and one panel. Beside the map on wide screens, a bottom sheet on phones. */
+/* The map page: a map, and one panel. Beside the map on wide screens, a bottom sheet on phones and upright tablets. */
 .map-page { overflow: hidden; overscroll-behavior: none; }
 .map-page main { position: fixed; inset: calc(var(--nav) + env(safe-area-inset-top)) 0 0 0; }
 #map { position: absolute; inset: 0; }
@@ -55,17 +55,17 @@ dialog { border: 0; border-radius: var(--r); padding: 20px; width: min(440px, ca
 dialog form { display: grid; gap: 12px; } dialog textarea { width: 100%; padding: 12px; border: 1px solid var(--line-strong); border-radius: var(--r-s); font-size: 16px; resize: vertical; }
 .fb-actions { display: flex; justify-content: flex-end; gap: 8px; } #fb-status:empty { display: none; }
 
-@media (min-width: 769px) {
+@media (min-width: 901px) {
   #panel { top: 16px; left: 16px; width: 372px; max-height: calc(100% - 32px); border-radius: var(--r); overflow: hidden; }
   #grip { display: none; }
   #busy { left: calc(50% + 194px); }
 }
-@media (max-width: 768px) {
+@media (max-width: 900px) {
   #panel { left: 0; right: 0; bottom: 0; height: var(--h, 290px); border-radius: 18px 18px 0 0; transition: height .25s cubic-bezier(.2,.8,.2,1); }
   #panel.drag { transition: none; }
   #grip { flex: none; height: 26px; border: 0; background: none; display: grid; place-items: center; touch-action: none; }
   #grip i { width: 40px; height: 5px; border-radius: 9px; background: #c4c8cc; }
-  #home, #detail { padding: 0 16px calc(20px + env(safe-area-inset-bottom)); }
+  #home, #detail { width: 100%; max-width: 640px; margin: 0 auto; padding: 0 16px calc(20px + env(safe-area-inset-bottom)); }
   #panel[data-size="peek"] #home { overflow: hidden; }
   .maplibregl-ctrl-bottom-right { bottom: var(--h, 290px); transition: bottom .25s; }
   .maplibregl-ctrl-zoom-in, .maplibregl-ctrl-zoom-out { display: none !important; }   /* pinch */

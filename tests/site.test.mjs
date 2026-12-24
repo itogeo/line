@@ -60,6 +60,10 @@ test('only snow is painted blue', () => {
   assert.ok(px[15] > 0);                                 // unseen is marked, never left looking like bare ground
 });
 
+test('the page and the pipeline agree on the mapped area', async () => {
+  const src = readFileSync(new URL('app/basemap.js', site), 'utf8').match(/AREA = \{ west: (.+?), south: (.+?), east: (.+?), north: (.+?) \}/).slice(1).map(Number);
+  assert.deepEqual(src, json('data/sat_availability.json').aoi.bbox);
+});
 const area = { west: -112.6, south: 44.55, east: -109, north: 46.35 };
 test('image rows land on their true latitude', () => {
   const img = { width: 4000, height: 3000 }, b = { west: -112.6, south: 44.55, east: -111.4, north: 45.45 };

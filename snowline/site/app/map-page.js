@@ -10,7 +10,7 @@ import { WEBCAMS, camSrc } from './cams.js';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const inches = v => `${Math.round(v)}″`;
-const isSheet = () => matchMedia('(max-width: 768px)').matches && !matchMedia('(max-height: 500px)').matches;
+const isSheet = () => matchMedia('(max-width: 900px)').matches && !matchMedia('(max-height: 500px)').matches;
 
 const hash = new URLSearchParams(location.hash.slice(1));
 const S = {
@@ -126,9 +126,11 @@ function renderFacts(d) {
     next.length ? row('Next satellite pass', `${fmtDay(next[0].date)}, about ${next[0].pct}% of the area`) : '',
   ].join('');
 }
+/** Charts are drawn at the panel's real width, so their 12px labels stay 12px. */
+const paneWidth = () => Math.max(240, $('panel').clientWidth - 32);
 /** The season as a line of days: tap one. Fuller dots were clearer days. */
 function renderStrip() {
-  const s = seasonOf(S.date), W = 340, days = seasonDays(s), x = d => 8 + daysBetween(s.start, d) / days * (W - 16);
+  const s = seasonOf(S.date), W = paneWidth(), days = seasonDays(s), x = d => 8 + daysBetween(s.start, d) / days * (W - 16);
   const list = S.dates.filter(d => d >= s.start && d <= s.end);
   $('season-name').textContent = `${s.label} season`;
   $('strip').innerHTML = `<svg viewBox="0 0 ${W} 52" aria-hidden="true"><line x1="8" x2="${W - 8}" y1="16" y2="16" stroke="var(--line)" stroke-width="2"/>`
@@ -276,7 +278,7 @@ function openStation(id) {
   const peak = s.history.reduce((a, h) => h.depth_in != null && h.date <= day && h.depth_in > (a?.depth_in ?? 0) ? h : a, null);
   detail(`<div><h2>${esc(s.name)}</h2><p class="muted">Snow station at ${Math.round(s.elevation_ft).toLocaleString()} ft</p></div>
     <p class="big">${r ? `${inches(r.depth_in)} <small>deep on ${fmtShort(r.date)}</small>` : '<small>No reading for this day</small>'}</p>
-    ${depthChart(s.history, seasonOf(S.date), { median, day })}
+    ${depthChart(s.history, seasonOf(S.date), { median, day, width: paneWidth() })}
     <div class="rows">
       ${d.change7 != null ? `<div class="row"><span>Change in a week</span><span>${d.change7 > 0 ? '+' : ''}${inches(d.change7)}</span></div>` : ''}
       ${d.pctUsual != null ? `<div class="row"><span>Against usual</span><span>${d.pctUsual}% of the 20-year median</span></div>` : ''}
@@ -294,7 +296,7 @@ function openCams(i) {
 function openWind(id) {
   const s = windStations.find(x => x.id === id), a = wind.summary(s, 48), w = wind.summary(s, 168);
   detail(`<div><h2>${esc(s.name)}</h2><p class="muted">Wind station at ${Math.round(s.elevation_ft).toLocaleString()} ft</p></div>
-    ${a ? `<p class="big">${Math.round(a.last[1])} <small>mph${a.last[3] != null ? ` from the ${wind.from(a.last[3])}` : ''}, ${wind.fmtHour(a.last[0])}</small></p>` : ''}${wind.chart48(s)}
+    ${a ? `<p class="big">${Math.round(a.last[1])} <small>mph${a.last[3] != null ? ` from the ${wind.from(a.last[3])}` : ''}, ${wind.fmtHour(a.last[0])}</small></p>` : ''}${wind.chart48(s, paneWidth())}
     <div class="rows">${a?.gust ? `<div class="row"><span>Strongest, 48 hours</span><span>${Math.round(a.gust.mph)} mph, ${wind.fmtHour(a.gust.t)}</span></div>` : ''}
     ${w?.gust ? `<div class="row"><span>Strongest, 7 days</span><span>${Math.round(w.gust.mph)} mph</span></div>` : ''}</div>
     <p class="small muted">From ${esc(s.source || 'Montana Mesonet')}.</p>`, s.lon, s.lat);
@@ -369,7 +371,7 @@ $('grip').onpointerup = $('grip').onpointercancel = () => {
 let skipClick = false;
 $('grip').onclick = () => { if (!skipClick) size(panel.dataset.size === 'peek' ? 'mid' : panel.dataset.size === 'mid' ? 'full' : 'peek'); };
 new ResizeObserver(() => { if (isSheet() && !drag) size(panel.dataset.size); }).observe($('peek'));
-addEventListener('resize', () => { if (isSheet()) size(panel.dataset.size); });
+addEventListener('resize', () => { if (isSheet()) size(panel.dataset.size); if (S.date) renderStrip(); });
 
 // ── Feedback ──
 $('say').onclick = () => { $('fb-status').textContent = ''; $('fb-send').disabled = false; $('feedback').showModal(); };

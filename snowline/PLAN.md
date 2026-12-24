@@ -3,7 +3,7 @@
 The current state of Snowline and the open work. Read this first; update it when
 something here changes. Older history is in `git log` and `docs/release-log.md`.
 
-**Last checked against the code:** 2026-11-21.
+**Last checked against the code:** 2026-12-24 (site and workflows; the rest 2026-11-21).
 
 ## What it is
 
@@ -50,39 +50,47 @@ of the deploy.
 
 ## Site (`snowline/site/`)
 
+Rebuilt 2026-12-24 (Ian: "simple easy to use", works on every phone). Plain HTML,
+CSS and ES modules in `app/`, no build step. The map is MapLibre on OpenFreeMap and
+AWS Terrain Tiles, so there is no Mapbox token or bill. Four menu items: Map, Ranges
+(with "By elevation", `terrain.html`), Webcams, About (`methods.html`, with "Data",
+`metadata.html`). Old addresses and `#date=`, `#map=`, `#view=latest` links still work.
+
 | Page | What |
 |---|---|
-| `index.html` | The map. One large file (about 4,300 lines) with its script inline. Views: single pass (default), recent, latest. Loads `season.js`, `cams.js`, `wind.js`, `/snow/shared/freshness.js`. |
-| `range.html` | One page per range: imagery beside snow, depth, wind and a trust panel. Ranges are the GNFAC forecast zones in `data/gnfac_zones.geojson`. |
-| `terrain.html` | Snow by elevation band and aspect, from `data/terrain_classes.webp` and `terrain_stats.json`. |
-| `metadata.html` | Data page: scenes, snow history, SNOTEL. Loads `season.js`, `data.js`. |
-| `methods.html` | How the map is made and where it goes wrong. |
-| `webcam.html` | Webcams (`cams.js`). |
+| `index.html` | The map and one panel (a bottom sheet on phones). Tapping a station, webcam, wind arrow or any spot opens it in the panel. |
+| `range.html` | One range (GNFAC forecast zone) at a time, with an overview of all of them |
+| `terrain.html` | Snow by elevation band and slope direction |
+| `webcam.html` | Webcams by area (`app/cams.js`) |
+| `methods.html` | What the map shows, what it can't see, how it is made |
+| `metadata.html` | Stations, passes, history, downloads |
 
-Terrain shading on `main` is hosted lidar tiles: `index.html` `addLidarShade()`
-loads `/snow/api/terrain/shade/{z}/{x}/{y}.webp` from R2, and
-`release_check.py` requires them. They are built by hand with
-`build_lidar_terrain.py` and uploaded with `sync_r2.py --terrain`. A branch that
-swapped them for Mapbox hillshade and a charcoal frame (`agent/charcoal-theme`,
-last commit 59da58b) was dropped on 2026-11-21 (Ian): the site keeps its current
-look. The last line of `docs/release-log.md` predates that decision.
+**Memory.** Tiles are 4000 x 3000, 48 MB each decoded. `app/imagery.js` decodes one at
+a time into one canvas. Measured 2026-12-24, headless Chrome at phone size, all page
+and graphics processes: old map 1,822 MB at peak, new map 306 MB (blank tab about
+100). Stepping through 16 days of photos stays at 350 to 373 MB. Not yet measured on
+a real phone.
+
+**Alignment.** The old map stretched each lon/lat image between its corners, which put
+the middle of each image about 200 m off north to south. `imagery.js` re-spaces the
+rows; `tests/site.test.mjs` checks it. The data and the SNOTEL check were never affected.
+
+**Removed in the rebuild:** the satellite-orbit animation, "draw an area to request",
+the "most recent composite" view that keeps newer cloud (the clear one stays as "See
+past the clouds"), the usual-snow and forest layers (both cover only the old, smaller
+area), and the dark and satellite base maps. The data files and scripts are still here.
 
 ## Open work
 
-- **Phone crashes** (reported 2026-11-21; Mark is taking it). A code read of the
-  likely causes is in `docs/phone-crash-notes.md`. Nothing there is measured on
-  a device yet.
+- **Try it on real phones**: the crash fix is measured in a desktop browser at phone size
+  (above), in Chrome and Safari's engine. Mark had the crash fix; tell him it's done here.
 - **Wind cadence**: the hourly cron runs about every 5 hours. Undecided whether
   to move the trigger off GitHub.
 - **Ridge wind stations** (Bridger, Lone Peak) are only on Synoptic, which needs
   a token. Not set up.
-- **Map panel "Snow depth by range"** still groups SNOTEL by `season.js`
-  `STATION_RANGE`, not by the GNFAC zones the range page uses.
-- **Push retry**: both committing workflows retry the push three times and then
-  report success even if all three failed (`snowline-daily.yml:82-87`,
-  `snowline-process-imagery.yml:204-209`).
-- **No tests and no checks on pull requests.** `tools/release_check.py` only
-  checks the deployed site.
+- **Mesonet snow depth is slow.** In Nov-Dec 2026 it used 846-878 s of the daily job's
+  900 s on most days, so nothing was saved. Since 2026-12-24 it stops at 150 s and keeps
+  old readings for stations it didn't reach; `release_check.py` fails if the file is 4 days old.
 - **Forced reprocess since 2026-10-01** was requested on 2026-10-16 after the
   area and classifier changed. Not confirmed done.
 - Failure-mode example images for `methods.html`: not done.

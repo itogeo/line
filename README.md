@@ -8,7 +8,7 @@ Open, reproducible outdoor-conditions maps for Montana, built from free public d
 
 | | |
 |---|---|
-| **Map** | [line.itogeospatial.com/snow](https://line.itogeospatial.com/snow): every pass of the season on a timeline, a **latest view** (every pixel's most recent clear look from the last 10 days of passes), wind, and shareable links (`#date=2026-02-10&map=10/45.5/-111.0`) |
+| **Map** | [line.itogeospatial.com/snow](https://line.itogeospatial.com/snow): every pass of the season, a **See past the clouds** switch (every pixel's most recent clear look from the last 10 days of passes), snow depth, webcams, wind, and shareable links (`#date=2026-02-10&map=10/45.5/-111.0`) |
 | **Ranges** | [/snow/range.html](https://line.itogeospatial.com/snow/range.html): one page per range (the Gallatin National Forest Avalanche Center's forecast zones) with imagery beside snow line, snow depth and wind |
 | **Data** | [/snow/metadata.html](https://line.itogeospatial.com/snow/metadata.html): every Sentinel-2 scene behind the map with links to the files, a *reproduce* button on each, and per-tile snow history since 2018 |
 | **Methods** | [/snow/methods.html](https://line.itogeospatial.com/snow/methods.html): the algorithm, the SNOTEL agreement score, and where it goes wrong |

@@ -52,7 +52,8 @@ def main():
         results.append((ok, name, detail))
 
     # Pages a visitor opens
-    for path in ["/", "/metadata.html", "/methods.html", "/stac/catalog.json", "/terrain/shade.json"]:
+    for path in ["/", "/range.html", "/terrain.html", "/webcam.html", "/metadata.html", "/methods.html",
+                 "/app/map-page.js", "/lib/maplibre-gl.js", "/stac/catalog.json", "/terrain/shade.json"]:
         st, _, _ = get(B + path)
         check(f"page {path}", st == 200, f"HTTP {st}")
 
