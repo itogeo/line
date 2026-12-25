@@ -30,7 +30,7 @@ forecast.
 |---|---|---|---|
 | `snowline-daily.yml` | 11:00 | Pass list, SNOTEL season, Mesonet snow depth, snow timeline (Mondays), then triggers imagery, files site feedback as issues, runs `release_check.py` | Commits `snowline/site/data/` to `main` |
 | `snowline-process-imagery.yml` | 13:00, and when the daily job triggers it | Every unprocessed pass over 10% of the area in the last 10 days: `update_date.sh` (fetch, classify, COGs, R2 upload), SNOTEL agreement, composites, terrain and range stats, STAC, R2 prune | Tiles to R2. Commits `data_10m/dates.json`, `data_10m/*/snowline.json`, `data/snotel_agreement.json`, `data/terrain_stats.json`, `data/range_stats.json`, `stac/` to `main` |
-| `snowline-wind.yml` | hourly at :25 | `fetch_wind.py --upload`: RTMA wind grid and station wind | R2 `wind/` only, nothing in git |
+| `snowline-wind.yml` | hourly at :25 | `fetch_wind.py --upload`: RTMA wind grid and station wind; `fetch_forecast.py --upload`: NOAA 7-day snow at the 45 SNOTEL stations | R2 `wind/` only, nothing in git |
 
 GitHub starts scheduled jobs late. The daily commit usually lands 17:00 to 19:30
 UTC, and the hourly wind job has been firing about every 5 hours.
