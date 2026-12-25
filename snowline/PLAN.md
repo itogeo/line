@@ -77,12 +77,6 @@ come. A click picks the nearest map day; with a mouse, dragging scrubs and the m
 Phones get at least 16 px a day and flick sideways. Basis: Schwab et al., CHI 2019 (keep the strip long,
 show little context for short hops) and foto-webcam.eu (load the picture on release).
 
-**Weather (2026-12-24).** `app/weather.js` joins measured and forecast days: 14 days in a station's popup, bars
-on the timeline, and the station numbers can show the last or next 7 days. Measured new snow is the daily rise in
-depth, not counted when neither SWE nor the gauge rose (65 of 799 rises this season). It is settled snow and NOAA's is
-fresh, so the popup shows water for both. NRCS drops closed stations from its list, so `build_snotel_season.py` keeps
-saved readings. A forecast is shown only with the newest map.
-
 **Webcam times.** `/snow/api/camtimes` reads each picture's own time (the host's Last-Modified, or the
 FAA API); amber means over three hours old. `/snow/api/faahistory` lists about six hours of FAA pictures
 for the slider in the viewer. YouTube stills carry no time. Snowline stores no webcam pictures, so there
@@ -91,6 +85,12 @@ is no "webcam on this date"; that would need an archive.
 **Alignment.** The old map stretched each lon/lat image between its corners, which put
 the middle of each image about 200 m off north to south. `imagery.js` re-spaces the
 rows; `tests/site.test.mjs` checks it. The data and the SNOTEL check were never affected.
+
+**Weather (2026-12-24).** `app/weather.js` joins measured and forecast days: 14 days in a station's popup, bars
+on the timeline, and the station numbers can show the last or next 7 days. Measured new snow is the daily rise in
+depth, not counted when neither SWE nor the gauge rose (65 of 799 rises this season). It is settled snow and NOAA's is
+fresh, so the popup shows water for both. NRCS drops closed stations from its list, so `build_snotel_season.py` keeps
+saved readings. A forecast is shown only with the newest map.
 
 **Removed in the rebuild:** the satellite-orbit animation, "draw an area to request", the "most recent
 composite" view that keeps newer cloud (the clear one stays as "Clouds filled in"), the strip-edge line,
