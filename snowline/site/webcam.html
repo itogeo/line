@@ -2,490 +2,53 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Snowline — Webcams</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Webcams: Snowline</title>
+<meta name="description" content="Live pictures from roads, airports, ski areas and parks around southwest Montana, with the time each one was taken.">
+<meta name="theme-color" content="#0f1a2e">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Webcams: Snowline">
+<meta property="og:description" content="Live pictures from roads, airports, ski areas and parks around southwest Montana, grouped by place.">
+<meta property="og:url" content="https://line.itogeospatial.com/snow/webcam.html">
+<meta property="og:image" content="https://line.itogeospatial.com/snow/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/snow/img/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" href="/snow/img/favicon-32.png">
 <link rel="apple-touch-icon" href="/snow/img/apple-touch-icon.png">
-<script src="/snow/ito-loader.js"></script>
-<script src="https://api.mapbox.com/mapbox-gl-js/v3.4.0/mapbox-gl.js"></script>
-<script src="/snow/cams.js"></script>
-<link href="https://api.mapbox.com/mapbox-gl-js/v3.4.0/mapbox-gl.css" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&display=swap" rel="stylesheet">
-<style>
-  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
-  :root {
-    --bg: #0b0f1a;
-    --panel: rgba(11, 15, 26, 0.95);
-    --border: rgba(79, 195, 247, 0.10);
-    --accent: #4FC3F7;
-    --accent-dim: rgba(79, 195, 247, 0.08);
-    --text: #e0e4ec;
-    --text-muted: #6b7689;
-    --text-dim: #4a5468;
-    --mono: 'JetBrains Mono', monospace;
-    --sans: 'DM Sans', -apple-system, sans-serif;
-    --radius: 10px;
-    --nav-h: 44px;
-  }
-
-  body { font-family: var(--sans); background: var(--bg); color: var(--text); }
-
-  /* ── Nav ── */
-  .top-nav {
-    height: var(--nav-h);
-    background: var(--panel);
-    border-bottom: 1px solid var(--border);
-    display: flex; align-items: center;
-    padding: 0 20px; gap: 10px;
-    position: sticky; top: 0; z-index: 200;
-  }
-  .nav-brand { font-family: var(--sans); font-size: 12px; font-weight: 500; color: var(--text-muted); letter-spacing: 0.05em; text-transform: lowercase; }
-  .nav-sep { color: var(--text-dim); font-size: 12px; }
-  .nav-links { display: flex; gap: 2px; margin-left: 8px; }
-  .nav-links a {
-    font-family: var(--mono); font-size: 10px; font-weight: 600;
-    padding: 4px 10px; border-radius: 4px;
-    text-decoration: none; color: var(--text-muted);
-    text-transform: uppercase; letter-spacing: 0.8px;
-    transition: background 0.15s, color 0.15s;
-  }
-  .nav-links a:hover { background: var(--accent-dim); color: var(--accent); }
-  .nav-links a.active { background: rgba(79,195,247,0.12); color: var(--accent); }
-  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
-  .nav-count { font-family: var(--mono); font-size: 9px; color: var(--text-dim); }
-  .refresh-pill {
-    display: flex; align-items: center; gap: 5px;
-    font-family: var(--mono); font-size: 9px; color: var(--text-dim);
-  }
-  .refresh-dot { width: 5px; height: 5px; border-radius: 50%; background: #4CAF50; animation: blink 2s ease-in-out infinite; }
-  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.25} }
-
-  /* ── Map ── */
-  #map {
-    width: 100%;
-    height: 52vh;
-    min-height: 280px;
-    max-height: 520px;
-  }
-
-  /* ── Mapbox popup ── */
-  .mapboxgl-popup-content {
-    background: #111827 !important;
-    border: 1px solid rgba(79,195,247,0.18) !important;
-    border-radius: 10px !important;
-    padding: 12px 14px 10px !important;
-    box-shadow: 0 16px 48px rgba(0,0,0,0.7) !important;
-    color: var(--text) !important;
-    max-width: 300px !important;
-    min-width: 220px;
-  }
-  .mapboxgl-popup-close-button { color: var(--text-muted) !important; font-size: 16px !important; right: 8px !important; top: 6px !important; }
-  .mapboxgl-popup-tip { border-top-color: rgba(79,195,247,0.18) !important; }
-  .pop-name { font-family: var(--mono); font-size: 10px; font-weight: 700; color: var(--accent); margin-bottom: 8px; padding-right: 20px; line-height: 1.3; }
-  .pop-img { width: 100%; border-radius: 6px; display: block; background: #1a2035; min-height: 80px; object-fit: cover; }
-  .pop-meta { display: flex; align-items: center; justify-content: space-between; margin-top: 7px; }
-  .pop-group { font-family: var(--mono); font-size: 8px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
-  .pop-link { font-family: var(--mono); font-size: 8px; color: var(--accent); text-decoration: none; }
-  .pop-link:hover { text-decoration: underline; }
-  .pop-live-btn {
-    display: block; text-align: center; padding: 10px 14px; margin-top: 4px;
-    background: linear-gradient(135deg,#4FC3F7,#26c6da); color: #0a1525;
-    border-radius: 6px; text-decoration: none;
-    font-family: var(--mono); font-size: 10px; font-weight: 700;
-    text-transform: uppercase; letter-spacing: 1px;
-  }
-
-  /* ── Cams section ── */
-  .cams-section { padding: 24px 24px 56px; }
-
-  .cams-header {
-    display: flex; align-items: flex-end; justify-content: space-between;
-    margin-bottom: 20px; gap: 16px; flex-wrap: wrap;
-  }
-  .cams-title { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; }
-  .cams-sub { font-size: 11px; color: var(--text-dim); margin-top: 3px; }
-
-  /* Group label */
-  .group-label {
-    grid-column: 1 / -1;
-    font-family: var(--mono); font-size: 9px; font-weight: 700;
-    color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.8px;
-    padding-bottom: 8px; margin-top: 22px;
-    border-bottom: 1px solid var(--border);
-  }
-  .group-label:first-child { margin-top: 0; }
-
-  /* Grid */
-  .cam-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 12px;
-  }
-
-  /* Card */
-  .cam-card.dead { opacity: 0.5; }
-  .cam-card {
-    background: rgba(255,255,255,0.022);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    overflow: hidden;
-    cursor: pointer;
-    transition: border-color 0.18s, transform 0.14s, box-shadow 0.18s;
-  }
-  .cam-card:hover {
-    border-color: rgba(79,195,247,0.28);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-  }
-
-  .cam-img-wrap { position: relative; aspect-ratio: 16/9; background: #0d1220; overflow: hidden; }
-  .cam-img   { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .cam-iframe { width: 100%; height: 100%; border: 0; display: block; background: #0d1220; }
-  .cam-placeholder {
-    position: absolute; inset: 0;
-    display: none; align-items: center; justify-content: center;
-    font-family: var(--mono); font-size: 9px; color: var(--text-dim);
-    background: #0d1220;
-  }
-  /* Live-only cards */
-  .cam-live-wrap {
-    position: absolute; inset: 0;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 10px;
-  }
-  .cam-live-wrap::before {
-    content: ''; position: absolute; inset: 0;
-    background: url('https://img.youtube.com/vi/hzcsPl8MtXU/maxresdefault.jpg') center/cover;
-    opacity: 0.35;
-  }
-  .cam-live-wrap .live-label {
-    position: relative;
-    font-family: var(--mono); font-size: 8px; color: rgba(255,255,255,0.55);
-    text-transform: uppercase; letter-spacing: 1.5px;
-  }
-  .cam-live-wrap a {
-    position: relative;
-    background: linear-gradient(135deg,#4FC3F7,#26c6da); color: #0a1525;
-    border-radius: 5px; padding: 7px 16px; text-decoration: none;
-    font-family: var(--mono); font-size: 10px; font-weight: 700;
-    text-transform: uppercase; letter-spacing: 1px;
-  }
-  .cam-live-wrap a:hover { opacity: 0.9; }
-
-  .cam-info { padding: 10px 12px; }
-  .cam-name { font-family: var(--mono); font-size: 10px; font-weight: 600; color: var(--text); line-height: 1.3; margin-bottom: 5px; }
-  .cam-footer { display: flex; align-items: center; justify-content: space-between; }
-  .cam-badge {
-    font-family: var(--mono); font-size: 8px; font-weight: 700;
-    padding: 2px 6px; border-radius: 3px; text-transform: uppercase; letter-spacing: 0.5px;
-  }
-  .b-resort { background: rgba(79,195,247,0.12); color: #4FC3F7; }
-  .b-nps    { background: rgba(129,199,132,0.15); color: #81C784; }
-  .b-mdt    { background: rgba(255,112,67,0.15);  color: #FF7043; }
-  .b-town   { background: rgba(255,183,77,0.12);  color: #FFB74D; }
-
-  .cam-src-link { font-family: var(--mono); font-size: 8px; color: var(--text-dim); text-decoration: none; }
-  .cam-src-link:hover { color: var(--accent); }
-
-  .cam-ts {
-    font-family: var(--mono); font-size: 8px; color: var(--text-dim);
-    margin-bottom: 5px; display: block; letter-spacing: 0.3px;
-  }
-  .cam-ts.fresh { color: #81C784; }
-
-  @media (max-width: 620px) {
-    .cams-section { padding: 16px 12px 32px; }
-    .cam-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
-    .top-nav { padding: 0 12px; gap: 6px; }
-  }
-  @media (max-width: 480px) {
-    .nav-count, .refresh-pill { display: none; }
-    .nav-links a { padding: 4px 6px; font-size: 9px; white-space: nowrap; }
-    .top-nav { padding: 0 8px; gap: 4px; overflow-x: auto; }
-    .nav-brand, .nav-sep { display: none; }
-    .nav-links { margin-left: 0; }
-    .cams-sub { display: none; }
-  }
-  @media (max-width: 380px) {
-    .cam-grid { grid-template-columns: 1fr; }
-    .nav-brand { font-size: 12px; }
-  }
-  /* Phones: the page links scroll sideways instead of running off screen. */
-  @media (max-width: 860px) { .top-nav { overflow-x: auto; scrollbar-width: none; } .top-nav::-webkit-scrollbar { display: none; } .top-nav .nav-links { flex: none; } }
-</style>
+<link rel="stylesheet" href="/snow/lib/maplibre-gl.css">
+<link rel="stylesheet" href="/snow/app/site.css">
+<link rel="stylesheet" href="/snow/app/webcam.css">
 </head>
 <body>
-
-<nav class="top-nav">
-  <span class="nav-brand">itogeospatial</span>
-  <div class="nav-links">
-    <a href="https://line.itogeospatial.com/snow" class="active">Snow Cover</a>
-    <a href="https://line.itogeospatial.com/river">River</a>
-  </div>
-  <span class="nav-sep">/</span>
-  <div class="nav-links">
+<header class="nav">
+  <a class="nav-brand" href="https://itogeospatial.com">itogeospatial</a>
+  <nav class="nav-links nav-product" aria-label="Maps">
+    <a href="/snow/" aria-current="true">Snow Cover</a>
+    <a href="/river/">River</a>
+  </nav>
+  <nav class="nav-links" aria-label="Main">
     <a href="/snow/">Map</a>
     <a href="/snow/range.html">Ranges</a>
     <a href="/snow/terrain.html">Terrain</a>
-    <a href="/snow/webcam.html" class="active">Webcams</a>
+    <a href="/snow/webcam.html" aria-current="page">Webcams</a>
     <a href="/snow/metadata.html">Data</a>
     <a href="/snow/methods.html">Methods</a>
-  </div>
-  <div class="nav-right">
-    <span class="nav-count" id="nav-count"></span>
-    <span class="refresh-pill"><span class="refresh-dot"></span>2 min refresh</span>
-  </div>
-</nav>
+  </nav>
+</header>
 
-<div id="map"></div>
-
-<div class="cams-section">
-  <div class="cams-header">
-    <div>
-      <div class="cams-title">Live Cameras</div>
-      <div class="cams-sub">SW Montana · NW Wyoming · Yellowstone. Click a card to see where the camera is and which way it looks.</div>
+<main>
+  <div id="map" aria-label="Map of the webcams"></div>
+  <div class="page">
+    <div class="cams-head"><div><h1>Live cameras</h1><p class="lede" id="count" role="status"></p></div>
+      <label><span class="small muted">Area</span><select id="area" class="select"></select></label></div>
+    <div id="cams"></div>
+    <div class="foot">
+      <span>The time on each picture is when the camera took it, in Montana time. Amber means more than three hours old. Pictures refresh every 2 minutes while on screen. FAA cameras also keep about six hours of earlier pictures: open one and drag the slider.</span>
+      <span>Sources: Montana 511 (Montana DOT), FAA WeatherCams, National Park Service, ski areas and local stations. Big Sky and Cooke City stills come from YouTube, which gives no time. <a href="https://github.com/itogeo/line/blob/main/snowline/site/app/cams.js" target="_blank" rel="noopener">Camera list</a>.</span>
     </div>
   </div>
-  <div class="cam-grid" id="cam-grid"></div>
-</div>
+</main>
 
-<script>
-mapboxgl.accessToken = 'pk.eyJ1IjoiaXRvZ2VvIiwiYSI6ImNta3ByYnA1bzBsYW0zZG9mMnMxdWZwMjUifQ.Q7pwAuAEKdBHD_dqaVBhvw';
-
-
-const BADGE = {
-  'Bozeman Area':    ['b-town',   'Bozeman'],
-  'Bridger Bowl':    ['b-resort', 'Resort'],
-  'Big Sky':         ['b-resort', 'Resort'],
-  'Cooke City':      ['b-town',   'Town'],
-  'Yellowstone NPS': ['b-nps',    'NPS'],
-  'Montana DOT':     ['b-mdt',    'MDT'],
-};
-
-
-// ── Build grid ──────────────────────────────────────────────────────
-function buildGrid() {
-  const grid = document.getElementById('cam-grid');
-  const ts = Date.now();
-  let lastGroup = null;
-
-  WEBCAMS.forEach((cam, i) => {
-    if (cam.group !== lastGroup) {
-      lastGroup = cam.group;
-      const lbl = document.createElement('div');
-      lbl.className = 'group-label';
-      lbl.textContent = cam.group;
-      grid.appendChild(lbl);
-    }
-
-    const card = document.createElement('div');
-    card.className = 'cam-card';
-    card.dataset.idx = i;
-
-    const [bc, bl] = BADGE[cam.group] || ['b-town', cam.group];
-    let imgOrLive;
-    if (cam.type === 'live') {
-      imgOrLive = `<div class="cam-live-wrap">
-           <span class="live-label">YouTube Live</span>
-           <a href="${cam.src}" target="_blank" rel="noopener">▶ Watch Live</a>
-         </div>`;
-    } else if (cam.type === 'iframe') {
-      imgOrLive = `<iframe class="cam-iframe" src="${cam.src}"
-           frameborder="0" scrolling="no" allowfullscreen
-           title="${cam.name}"></iframe>`;
-    } else {
-      imgOrLive = `<img class="cam-img" data-idx="${i}" src="${camSrc(cam, ts)}" alt="${cam.name}" loading="lazy"
-             onload="stampLoad(${i})"
-             onerror="this.style.display='none';this.nextElementSibling.style.display='flex';stampErr(${i})">
-         <div class="cam-placeholder">unavailable</div>`;
-    }
-
-    card.innerHTML = `
-      <div class="cam-img-wrap">${imgOrLive}</div>
-      <div class="cam-info">
-        <div class="cam-name">${cam.name}</div>
-        <span class="cam-ts ${cam.type === 'iframe' ? 'fresh' : ''}" id="ts-${i}">${cam.type === 'iframe' ? 'Live' : 'loading…'}</span>
-        <div class="cam-footer">
-          <span class="cam-badge ${bc}">${bl}</span>
-          <a class="cam-src-link" href="${cam.link}" target="_blank" rel="noopener">↗ source</a>
-        </div>
-      </div>`;
-
-    card.addEventListener('click', e => {
-      if (e.target.tagName === 'A') return;
-      flyToAndPopup(i);
-    });
-    grid.appendChild(card);
-  });
-
-  document.getElementById('nav-count').textContent = WEBCAMS.length + ' cameras';
-}
-
-function fmtTime(d) {
-  return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
-}
-function stampLoad(i) {
-  const el = document.getElementById('ts-' + i);
-  if (!el) return;
-  el.textContent = 'loaded ' + fmtTime(new Date());   // when we fetched it, not when the camera took it
-  const card = el.closest('.cam-card');
-  if (card) card.classList.remove('dead');
-  el.classList.add('fresh');
-  setTimeout(() => el.classList.remove('fresh'), 4000);
-}
-function stampErr(i) {
-  const el = document.getElementById('ts-' + i);
-  if (!el) return;
-  el.textContent = 'unavailable right now';
-  // Working cameras first: a dead one drops to the end of its group, dimmed.
-  const card = el.closest('.cam-card');
-  if (!card || card.classList.contains('dead')) return;
-  card.classList.add('dead');
-  let end = card;   // last card before the next group's label
-  while (end.nextElementSibling && end.nextElementSibling.classList.contains('cam-card')) end = end.nextElementSibling;
-  if (end !== card) end.after(card);
-}
-
-function refreshImages() {
-  const ts = Date.now();
-  document.querySelectorAll('.cam-img[data-idx]').forEach(img => {
-    const i = +img.dataset.idx;
-    const cam = WEBCAMS[i];
-    if (!cam) return;
-    img.style.display = '';
-    const el = document.getElementById('ts-' + i);
-    if (el) { el.textContent = 'loading…'; el.classList.remove('fresh'); }
-    img.src = camSrc(cam, ts);
-  });
-}
-setInterval(refreshImages, 120000);
-
-// ── Map ─────────────────────────────────────────────────────────────
-const map = new mapboxgl.Map({
-  container: 'map',
-  style: 'mapbox://styles/mapbox/outdoors-v12',
-  center: [-110.55, 45.35],
-  zoom: 6.8,
-  antialias: true,
-});
-map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right');
-
-map.on('load', () => {
-  addCamIcons(map);
-
-  const features = WEBCAMS.map((cam, i) => {
-    const props = { idx: i, name: cam.name, group: cam.group, type: cam.type,
-                    hasBearing: cam.bearing != null };
-    if (cam.bearing != null) props.bearing = cam.bearing;
-    return {
-      type: 'Feature',
-      geometry: { type: 'Point', coordinates: [cam.lon, cam.lat] },
-      properties: props,
-    };
-  });
-
-  map.addSource('cams', {
-    type: 'geojson',
-    data: { type: 'FeatureCollection', features },
-  });
-
-  // Viewshed cones (cams with known bearing)
-  map.addLayer({
-    id: 'cam-viewsheds',
-    type: 'symbol',
-    source: 'cams',
-    filter: ['==', ['get', 'hasBearing'], true],
-    layout: {
-      'icon-image': 'cam-viewshed',
-      'icon-size': ['interpolate', ['linear'], ['zoom'], 5, 0.5, 9, 0.75, 13, 1.1],
-      'icon-anchor': 'bottom',
-      'icon-rotate': ['get', 'bearing'],
-      'icon-rotation-alignment': 'map',
-      'icon-pitch-alignment': 'map',
-      'icon-allow-overlap': true,
-      'icon-ignore-placement': true,
-    },
-  });
-
-  // Plain dot for cams without bearing
-  map.addLayer({
-    id: 'cam-dots-bare',
-    type: 'symbol',
-    source: 'cams',
-    filter: ['==', ['get', 'hasBearing'], false],
-    layout: {
-      'icon-image': 'cam-dot',
-      'icon-size': ['interpolate', ['linear'], ['zoom'], 5, 0.9, 13, 1.4],
-      'icon-allow-overlap': true,
-      'icon-ignore-placement': true,
-    },
-  });
-
-  // Name labels at high zoom
-  map.addLayer({
-    id: 'cam-names',
-    type: 'symbol',
-    source: 'cams',
-    minzoom: 10,
-    layout: {
-      'text-field': ['get', 'name'],
-      'text-size': 9,
-      'text-offset': [0, 0.6],
-      'text-anchor': 'top',
-      'text-font': ['DIN Pro Medium', 'Arial Unicode MS Regular'],
-      'text-max-width': 10,
-    },
-    paint: {
-      'text-color': '#FF7043',
-      'text-halo-color': 'rgba(0,0,0,0.8)',
-      'text-halo-width': 1.5,
-    },
-  });
-
-  ['cam-viewsheds', 'cam-dots-bare'].forEach(layerId => {
-    map.on('click', layerId, e => {
-      const props = e.features[0].properties;
-      const coords = e.features[0].geometry.coordinates;
-      showPopup(props.idx, [coords[0], coords[1]]);
-    });
-    map.on('mouseenter', layerId, () => map.getCanvas().style.cursor = 'pointer');
-    map.on('mouseleave', layerId, () => map.getCanvas().style.cursor = '');
-  });
-});
-
-let activePopup = null;
-
-function showPopup(idx, lngLat) {
-  if (activePopup) { activePopup.remove(); activePopup = null; }
-  const cam = WEBCAMS[idx];
-  const ts = Date.now();
-  const body = (cam.type === 'live' || cam.type === 'iframe')
-    ? `<a class="pop-live-btn" href="${cam.link}" target="_blank" rel="noopener">▶ Watch Live</a>`
-    : `<img class="pop-img" src="${camSrc(cam, ts)}" alt="${cam.name}" onerror="this.style.opacity='0.2';this.alt='Unavailable'">`;
-
-  activePopup = new mapboxgl.Popup({ maxWidth: '300px', offset: 14, closeButton: true })
-    .setLngLat(lngLat)
-    .setHTML(`
-      <div class="pop-name">${cam.name}</div>
-      ${body}
-      <div class="pop-meta">
-        <span class="pop-group">${cam.group}</span>
-        <a class="pop-link" href="${cam.link}" target="_blank" rel="noopener">↗ Source</a>
-      </div>`)
-    .addTo(map);
-}
-
-function flyToAndPopup(idx) {
-  const cam = WEBCAMS[idx];
-  const targetZoom = Math.max(map.getZoom(), 9.5);
-  map.flyTo({ center: [cam.lon, cam.lat], zoom: targetZoom, speed: 1.4, essential: true });
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-  map.once('moveend', () => showPopup(idx, [cam.lon, cam.lat]));
-}
-
-buildGrid();
-</script>
+<script src="/snow/lib/maplibre-gl.js"></script>
+<script type="module" src="/snow/app/webcam-page.js"></script>
 </body>
 </html>

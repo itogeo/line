@@ -42,12 +42,36 @@ delete `snowline/cache/<date>` yourself. Use `--tiles` while developing.
 ## Preview the site
 
 ```bash
-python tools/dev_server.py        # http://localhost:8787/snow/
+python tools/dev_server.py --live   # http://localhost:8787/snow/
 ```
 
-This serves the pages and the tiles in `snowline/site/data_10m/` the way the Cloudflare worker does in production. Tiles are not in git, so a fresh clone shows the map with no snow layer until you run `fetch_bands.py` and `process_tiles.py` for a date. Wind, webcam proxies and feedback only work in production.
+This serves the pages the way the Cloudflare worker does. With `--live`, tiles, wind and webcams that aren't on your disk are read from the live site, so a fresh clone shows the real map. Without it you see only dates you processed yourself. Feedback is never sent from the preview.
 
-The pages carry a public Mapbox token. If the basemap does not load on `localhost`, the token is restricted to the live domain: put your own public token in its place while you work, and don't commit it.
+The base map needs no token (OpenFreeMap and AWS Terrain Tiles, drawn by MapLibre, which is in `snowline/site/lib/`).
+
+## Tests
+
+```bash
+node --test tests/*.test.mjs      # the site's rules; no install, no network
+python -m pytest -q tests         # the daily job's time limit
+```
+
+GitHub runs both on every pull request.
+
+## How the site is built
+
+Plain HTML, CSS and ES modules, no build step. All pages share `snowline/site/app/`:
+
+| File | What |
+|---|---|
+| `site.css` | The design system: colours, type, buttons, cards. Nothing on the site is under 12 px. |
+| `snow.js`, `dates.js` | What the data means: pure functions, tested |
+| `imagery.js` | Paints the 4000 x 3000 images into one small canvas, one image at a time. **Never add a snow or photo tile as an `<img>` or a map image source**: 12 of them take 576 MB, which is what crashed phones. |
+| `basemap.js` | The base map and `createMap()` |
+| `timeline.js` | The season along the bottom of the map |
+| `cams.js`, `cam-ui.js` | The webcam list; its map layer, picture cards and viewer |
+| `charts.js`, `wind.js`, `ranges.js` | Charts, wind, which range each snow station is in |
+| `*-page.js`, `*.css` | One pair per page |
 
 ## How changes reach the site
 

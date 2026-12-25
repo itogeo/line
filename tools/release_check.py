@@ -52,7 +52,8 @@ def main():
         results.append((ok, name, detail))
 
     # Pages a visitor opens
-    for path in ["/", "/metadata.html", "/methods.html", "/stac/catalog.json", "/terrain/shade.json"]:
+    for path in ["/", "/range.html", "/terrain.html", "/webcam.html", "/metadata.html", "/methods.html",
+                 "/app/map-page.js", "/lib/maplibre-gl.js", "/stac/catalog.json", "/terrain/shade.json"]:
         st, _, _ = get(B + path)
         check(f"page {path}", st == 200, f"HTTP {st}")
 
@@ -118,6 +119,11 @@ def main():
             ok = age_days(d.get("generated_at", "1970-01-01")) < 1.5 and len(d.get("stations", [])) > 100
             detail = f"{len(d.get('stations', []))} stations, generated {d.get('generated_at')}"
         check(f"data/{name}", ok, detail)
+
+    # Kept from the day before when the Mesonet is down, so allow a few days.
+    st, d, _ = get(f"{B}/data/mesonet_snow.json", True)
+    ga = d.get("generated") if st == 200 and isinstance(d, dict) else None
+    check("data/mesonet_snow.json (<4 days)", bool(ga) and age_days(ga) < 4, f"HTTP {st}, generated {ga}")
 
     width = max(len(n) for _, n, _ in results)
     for ok, n, d in results:
