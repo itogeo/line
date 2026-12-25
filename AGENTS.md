@@ -146,7 +146,8 @@ Measured 2026-10-05: 3,139 scenes, of which 2015–2017 have 0 and 2022 has
 years yet. That's a gap in the index, not a gap in the imagery.
 
 `snowline/site/data/snotel_season_{YEAR}.json` (written by
-`build_snotel_season.py`): daily `depth_in` and `swe_in` for every SNOTEL
+`build_snotel_season.py`): daily `depth_in` and `swe_in` (at the midnight that ends the day), and, when
+reported, `precip_in` (since Oct 1), `hi_f` and `lo_f`, for every SNOTEL
 station in `[-112.75, 44.4, -109.45, 46.5]` (AOI plus 0.15°), Oct 1 of YEAR to Jun 30, from the
 NRCS AWDB API. `snotel_season.json` is the current season. The map and the
 Data page load the file for the season on screen. "% of normal" is the summed

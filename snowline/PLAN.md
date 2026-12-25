@@ -30,7 +30,7 @@ forecast.
 |---|---|---|---|
 | `snowline-daily.yml` | 11:00 | Pass list, SNOTEL season, Mesonet snow depth, snow timeline (Mondays), then triggers imagery, files site feedback as issues, runs `release_check.py` | Commits `snowline/site/data/` to `main` |
 | `snowline-process-imagery.yml` | 13:00, and when the daily job triggers it | Every unprocessed pass over 10% of the area in the last 10 days: `update_date.sh` (fetch, classify, COGs, R2 upload), SNOTEL agreement, composites, terrain and range stats, STAC, R2 prune | Tiles to R2. Commits `data_10m/dates.json`, `data_10m/*/snowline.json`, `data/snotel_agreement.json`, `data/terrain_stats.json`, `data/range_stats.json`, `stac/` to `main` |
-| `snowline-wind.yml` | hourly at :25 | `fetch_wind.py --upload`: RTMA wind grid and station wind; `fetch_forecast.py --upload`: NOAA 7-day snow at the 45 SNOTEL stations | R2 `wind/` only, nothing in git |
+| `snowline-wind.yml` | hourly at :25 | `fetch_wind.py --upload`: RTMA wind grid and station wind; `fetch_forecast.py --upload`: NOAA 7-day snow, water, gusts and temperature at the 45 SNOTEL stations | R2 `wind/` only, nothing in git |
 
 GitHub starts scheduled jobs late. The daily commit usually lands 17:00 to 19:30
 UTC, and the hourly wind job has been firing about every 5 hours.
@@ -77,6 +77,12 @@ come. A click picks the nearest map day; with a mouse, dragging scrubs and the m
 Phones get at least 16 px a day and flick sideways. Basis: Schwab et al., CHI 2019 (keep the strip long,
 show little context for short hops) and foto-webcam.eu (load the picture on release).
 
+**Weather (2026-12-24).** `app/weather.js` joins measured and forecast days: 14 days in a station's popup, bars
+on the timeline, and the station numbers can show the last or next 7 days. Measured new snow is the daily rise in
+depth, not counted when neither SWE nor the gauge rose (65 of 799 rises this season). It is settled snow and NOAA's is
+fresh, so the popup shows water for both. NRCS drops closed stations from its list, so `build_snotel_season.py` keeps
+saved readings. A forecast is shown only with the newest map.
+
 **Webcam times.** `/snow/api/camtimes` reads each picture's own time (the host's Last-Modified, or the
 FAA API); amber means over three hours old. `/snow/api/faahistory` lists about six hours of FAA pictures
 for the slider in the viewer. YouTube stills carry no time. Snowline stores no webcam pictures, so there
@@ -101,6 +107,9 @@ are still here.
   `--recent`. Until then the site hatches the gap and counts it as not seen.
 - **Wind cadence**: the hourly cron runs about every 5 hours. Undecided whether
   to move the trigger off GitHub.
+- **Forecast range.** NOAA's National Blend of Models has 10th to 90th percentile 24-hour snow in a free station
+  bulletin; 27 of 36 SNOTEL sites checked are in it. Better than one number. Never add daily percentiles together.
+- **Forecast against measured.** Nothing is archived, so the forecast can't be scored yet. Score water, not depth.
 - **Ridge wind stations** (Bridger, Lone Peak) are only on Synoptic, which needs
   a token. Not set up.
 - **Mesonet snow depth is slow.** In Nov-Dec 2026 it used 846-878 s of the daily job's

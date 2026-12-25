@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-NOAA's snow forecast for every snow station (SNOTEL) on the map, about 7 days ahead.
+NOAA's snow and temperature forecast for every snow station (SNOTEL) on the map, about 7 days ahead.
 
 Source: the National Weather Service forecast grid (api.weather.gov, free, no
 key, public domain), squares about 2.5 km wide. For each station's square:
-new snow (6-hour amounts) and wind gusts, added up by Montana day from this
-hour on. A square is an average of its ground, so its height is kept too: where
+new snow and water (6-hour amounts), wind gusts, high and low, by Montana day
+from this hour on. A square is an average of its ground, so its height is kept too: where
 it is far below the station, the forecast is likely low.
 
 Writes snowline/site/data/wind/snow_7d.json and, with --upload, R2
@@ -69,8 +69,8 @@ def hours(valid_time):
     return [t + HOUR * i for i in range(int(d or 0) * 24 + int(h or 0))]
 
 
-def by_day(snow, gust, now):
-    """[{date, snow_in, gust_mph}] by Montana day, from this hour to the end of the snow forecast."""
+def by_day(snow, gust, now, water=(), temp=()):
+    """[{date, snow_in, gust_mph, water_in, hi_f, lo_f}] by Montana day, from this hour to the end of the snow forecast."""
     days = {}
     this_hour = now.replace(minute=0, second=0, microsecond=0)
     for v in snow:
@@ -84,14 +84,34 @@ def by_day(snow, gust, now):
             d = days.get(t.astimezone(TZ).date().isoformat())
             if d and v["value"] is not None and t >= this_hour:
                 d["gust_mph"] = max(d["gust_mph"] or 0, round(v["value"] * 0.621371))
-    return [{"date": k, "snow_in": round(d["snow_in"], 2), "gust_mph": d["gust_mph"]} for k, d in sorted(days.items())]
+    for v in water:
+        hs = hours(v["validTime"])
+        for t in hs:
+            d = days.get(t.astimezone(TZ).date().isoformat())
+            if d and v["value"] is not None and t >= this_hour:
+                d["water_in"] = d.get("water_in", 0) + v["value"] / len(hs) / 25.4
+    temps = {}
+    for v in temp:
+        for t in hours(v["validTime"]):
+            if v["value"] is not None:
+                temps.setdefault(t.astimezone(TZ).date().isoformat(), []).append(v["value"] * 1.8 + 32)
+    out = []
+    for k, d in sorted(days.items()):
+        day = {"date": k, "snow_in": round(d["snow_in"], 2), "gust_mph": d["gust_mph"]}
+        if "water_in" in d:
+            day["water_in"] = round(d["water_in"], 2)
+        if len(temps.get(k, [])) >= 20:      # part of a day has no true high or low
+            day |= {"hi_f": round(max(temps[k])), "lo_f": round(min(temps[k]))}
+        out.append(day)
+    return out
 
 
 def station(s, square, now):
     if not square:
         square = get(f"{NWS}/points/{s['lat']:.4f},{s['lon']:.4f}")["properties"]["forecastGridData"]
     p = get(square)["properties"]
-    days = by_day(p["snowfallAmount"]["values"], p.get("windGust", {}).get("values", []), now)
+    days = by_day(p["snowfallAmount"]["values"], p.get("windGust", {}).get("values", []), now,
+                  *(p.get(k, {}).get("values", []) for k in ("quantitativePrecipitation", "temperature")))
     if not days:
         raise RuntimeError("no snow amounts")
     e = p["elevation"]
@@ -127,6 +147,10 @@ def test():
             {"validTime": "2026-12-25T12:00:00+00:00/P1D", "value": None}]
     got = by_day(snow, [{"validTime": "2026-12-25T06:00:00+00:00/PT2H", "value": 100}], now)
     assert got == [{"date": "2026-12-24", "snow_in": 3.0, "gust_mph": 62}, {"date": "2026-12-25", "snow_in": 5.0, "gust_mph": 62}], got
+    wet = by_day(snow, [], now, [{"validTime": "2026-12-25T06:00:00+00:00/PT6H", "value": 15.24}],
+                 [{"validTime": "2026-12-25T07:00:00+00:00/PT12H", "value": -10}, {"validTime": "2026-12-25T19:00:00+00:00/PT12H", "value": 1},
+                  {"validTime": "2026-12-25T01:00:00+00:00/PT6H", "value": 5}])
+    assert [(d["water_in"], d.get("hi_f"), d.get("lo_f")) for d in wet] == [(0.1, None, None), (0.5, 34, 14)], wet
     assert len(hours("2026-12-24T16:00:00+00:00/P1DT6H")) == 30
     log("day sums ok")
 

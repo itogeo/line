@@ -75,6 +75,12 @@
     <p class="note">A station is one point, and a pixel covers about 800 square metres. Many stations sit inside forest, where the map is weakest. Perfect agreement is not the goal.</p>
   </section>
 
+  <section class="card" aria-labelledby="h-wx">
+    <h2 id="h-wx">New snow and the forecast</h2>
+    <p><b>Measured</b> new snow is how much deeper the snow got at a SNOTEL station from one midnight to the next. Snow settles, so more than that fell. A rise with no new water in the snow or the gauge is wind or sensor noise and is not counted. Depth is reported in whole inches. Highs and lows are the station's own; NRCS says some of its temperature sensors read slightly off. All of these readings are provisional.</p>
+    <p><b>Forecast</b> snow is the National Weather Service forecast for the 1.6-mile square around each station. It is fresh snow, before it settles, so it is not the same thing as measured snow. Compare the water in each. Days further out are less certain.</p>
+  </section>
+
   <section class="card" aria-labelledby="h-who">
     <h2 id="h-who">Who makes it</h2>
     <p>Snowline is made by <a href="https://itogeospatial.com" target="_blank" rel="noopener">Ito Geospatial</a> in Bozeman, Montana. It is free and open source, not for sale. It is not an avalanche forecast.</p>
@@ -200,7 +206,7 @@ python snowline/pipeline/process_tiles.py --date=2026-04-19</pre>
       <li>ESA Copernicus Sentinel-2: the satellite pictures.</li>
       <li>USDA NRCS SNOTEL: snow depth at ground stations.</li>
       <li>Montana Mesonet: station snow depth. <a href="https://climate.umt.edu/mesonet/" target="_blank" rel="noopener">climate.umt.edu/mesonet</a></li>
-      <li>NOAA: wind, and the National Weather Service snow forecast at the snow stations.</li>
+      <li>NOAA: wind, and the National Weather Service forecast of snow, water and temperature at the snow stations.</li>
       <li>USGS 3DEP: lidar terrain.</li>
       <li>OpenFreeMap and OpenStreetMap: the base map.</li>
       <li>Terrain Tiles: elevation for the hillshade.</li>

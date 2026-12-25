@@ -62,7 +62,7 @@
         <div class="block" id="next-box"><h2>Next passes, and how much they cover</h2><div class="passes" id="next"></div></div>
         <a class="line-link" id="snowline" href="/snow/terrain.html"></a>
         <div class="block"><h2 id="ranges-title">Snow depth by range</h2>
-          <div class="seg" id="st-seg" role="group" aria-label="What the snow stations show" hidden><button type="button" id="st-depth" aria-pressed="true">Depth now</button><button type="button" id="st-ahead" aria-pressed="false">Next 7 days</button></div>
+          <div class="seg" id="st-seg" role="group" aria-label="What the snow stations show"><button type="button" id="st-depth" aria-pressed="true">Depth</button><button type="button" id="st-past" aria-pressed="false">Last 7 days</button><button type="button" id="st-ahead" aria-pressed="false" hidden>Next 7 days</button></div>
           <p class="small muted" id="ranges-note">Average of the snow stations, and the change in 7 days.</p><div id="ranges"></div></div>
         <details id="season-box"><summary>Season snow depth</summary><div id="season-chart"></div></details>
         <details id="wind-box"><summary>Wind, last 48 hours</summary><div id="wind-list"></div></details>
@@ -110,7 +110,7 @@
     <button type="button" id="next-day" class="tl-box" aria-label="Later map">▶</button>
     <div id="strip"></div>
     <button type="button" id="play" class="tl-box" aria-pressed="false" aria-label="Play the season">▶▶</button>
-    <p class="tl-key"><span><i class="d clear"></i>snow map, mostly clear</span><span><i class="d part"></i>partly</span><span><i class="d dim"></i>little seen</span><span><i class="t"></i>too cloudy</span><span><i class="r"></i>next pass</span></p>
+    <p class="tl-key"><span><i class="d clear"></i>snow map, mostly clear</span><span><i class="d part"></i>partly</span><span><i class="d dim"></i>little seen</span><span><i class="t"></i>too cloudy</span><span><i class="r"></i>next pass</span><span><i class="s"></i>new snow at the stations</span><span><i class="s ahead"></i>snow forecast</span></p>
   </section>
 </main>
 

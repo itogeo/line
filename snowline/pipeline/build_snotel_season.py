@@ -16,6 +16,9 @@ Output:
     site/data/snotel_season_{YEAR}.json for the season that starts in Oct YEAR
     (the map loads the file for whichever season is on screen), and for the
     current season also site/data/snotel_season.json.
+
+    Each day: depth_in and swe_in at the midnight that ends it, and, when
+    reported, precip_in (rain and snow since Oct 1), hi_f and lo_f.
 """
 
 if __name__ == "__main__":
@@ -40,6 +43,7 @@ SNOTEL_BBOX = pad_bbox(SNOWLINE.bbox, 0.15)   # AOI + 0.15 deg so edge stations 
 DATA_DIR = Path(__file__).parent.parent / "site" / "data"
 OUTPUT = DATA_DIR / "snotel_season.json"
 
+FIELDS = {"SNWD": "depth_in", "WTEQ": "swe_in", "PREC": "precip_in", "TMAX": "hi_f", "TMIN": "lo_f"}
 BASE = "https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1"
 
 
@@ -60,6 +64,15 @@ def fetch_json(url, params, attempts=3):
         if i < attempts - 1:
             time.sleep(2 ** i)
     return None
+
+
+def keep_saved(new, saved):
+    """The new stations, plus saved ones that came back without any readings."""
+    have = {s["id"] for s in new if s["history"]}
+    kept = {s["id"]: s for s in saved if s["history"] and s["id"] not in have}
+    if kept:
+        log(f"  kept saved readings for {len(kept)} station(s): {', '.join(s['name'] for s in kept.values())}")
+    return [kept.pop(s["id"], s) for s in new] + list(kept.values())
 
 
 def main(season=None):
@@ -93,17 +106,17 @@ def main(season=None):
 
     triplets = [s["stationTriplet"] for s in local]
 
-    # Fetch the season's daily SWE + snow depth in batches.
+    # Fetch the season's daily readings in batches.
     # Each batch returns one record per (station, element) with a `values`
     # array of {date, value}.
-    history_by_station = {}  # triplet -> {date: {"swe": x, "depth": y}}
+    history_by_station = {}  # triplet -> {date: {field: value}}
 
     for i in range(0, len(triplets), 50):
         batch = triplets[i:i+50]
         log(f"  batch {i//50 + 1}: {len(batch)} stations")
         batch_json = fetch_json(f"{BASE}/data", {
             "stationTriplets": ",".join(batch),
-            "elements": "WTEQ,SNWD",
+            "elements": ",".join(FIELDS),
             "duration": "DAILY",
             "beginDate": season_start,
             "endDate": season_end,
@@ -117,7 +130,7 @@ def main(season=None):
                 history_by_station[triplet] = {}
             for elem in rec.get("data", []):
                 code = elem.get("stationElement", {}).get("elementCode", "")
-                key = "swe_in" if code == "WTEQ" else ("depth_in" if code == "SNWD" else None)
+                key = FIELDS.get(code)
                 if key is None:
                     continue
                 for v in elem.get("values", []):
@@ -139,6 +152,7 @@ def main(season=None):
                 "date": date,
                 "swe_in": readings.get("swe_in"),
                 "depth_in": readings.get("depth_in"),
+                **{k: readings[k] for k in ("precip_in", "hi_f", "lo_f") if k in readings},
             }
             for date, readings in sorted(history_dict.items())
         ]
@@ -150,6 +164,11 @@ def main(season=None):
             "lon": s["longitude"],
             "history": history,
         })
+
+    # A station NRCS has closed drops off its list, and a failed batch comes back
+    # empty: keep the readings already saved.
+    path = DATA_DIR / f"snotel_season_{season}.json"
+    stations_out = keep_saved(stations_out, json.loads(path.read_text())["stations"] if path.exists() else [])
 
     output = {
         "season": season,
@@ -169,8 +188,12 @@ def main(season=None):
         outputs.append(OUTPUT)
     for out in outputs:
         with open(out, "w") as f:
-            json.dump(output, f)
+            json.dump(output, f, separators=(",", ":"))
         log(f"Wrote {out.name}")
+    # One time: last season's file was made before the weather fields were kept.
+    last = DATA_DIR / f"snotel_season_{season - 1}.json"
+    if season == current and last.exists() and '"hi_f"' not in last.read_text():
+        main(season - 1)
     size_kb = outputs[0].stat().st_size // 1024
     log(f"Done. {len(stations_out)} stations, {total_readings} readings, {size_kb}KB")
     return 0
