@@ -152,6 +152,12 @@ test('every camera is on the map once', () => {
   assert.equal(C.SPOTS.reduce((n, s) => n + s.cams.length, 0), (new Set(C.SPOTS.flatMap(s => s.cams))).size);
   assert.ok(C.SPOTS.every(s => s.title && Number.isFinite(s.lat) && Number.isFinite(s.lon)));
 });
+test('Bridger Bowl has its 12 cameras, in one place, Red Chair first', () => {
+  const spot = C.SPOTS.find(s => s.title.startsWith('Bridger Bowl')), cams = spot.cams.filter(c => c.group === 'Bridger Bowl');
+  assert.equal(cams.length, 12);
+  assert.equal(spot.cams[0].name, 'Bridger Bowl — Red Chair');
+  assert.equal(new Set(cams.map(c => c.src)).size, 12);
+});
 test('every snow station is in one range', () => {
   const st = json('data/snotel_season.json').stations.filter(S.isSnotel), groups = R.byRange(st);
   assert.equal(groups.reduce((n, [, l]) => n + l.length, 0), st.length);
