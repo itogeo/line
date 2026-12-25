@@ -34,6 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ROUTES = [
     ("/snow/api/tile/", ROOT / "snowline/site/data_10m"),
     ("/snow/api/terrain/", ROOT / "snowline/site/terrain"),
+    ("/snow/api/wind/", ROOT / "snowline/site/data/wind"),
     ("/snow/shared/", ROOT / "_shared"),
     ("/snow/", ROOT / "snowline/site"),
     ("/river/", ROOT / "riverline/site"),

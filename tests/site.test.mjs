@@ -156,3 +156,12 @@ test('every snow station is in one range', () => {
   const st = json('data/snotel_season.json').stations.filter(S.isSnotel), groups = R.byRange(st);
   assert.equal(groups.reduce((n, [, l]) => n + l.length, 0), st.length);
 });
+test('the snow forecast adds up from today on, and an old one is not shown', async () => {
+  const F = await import(A + 'forecast.js'), now = Date.parse('2026-12-25T18:00:00Z');
+  const d = { generated: '2026-12-25T17:00:00Z', stations: { x: { grid_ft: 7000, days: [{ date: '2026-12-24', snow_in: 9 }, { date: '2026-12-25', snow_in: 1.5 }, { date: '2026-12-26', snow_in: 2 }] } } };
+  assert.equal(F.read(d, now).x.total, 3.5);
+  assert.equal(F.read(d, now).x.end, '2026-12-26');
+  assert.equal(F.read(d, now + 12 * 3600e3), null);
+  assert.equal(F.read(null, now), null);
+  assert.deepEqual([0, 0.4, 3.6].map(F.amount), ['0″', '<1″', '4″']);
+});

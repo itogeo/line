@@ -61,7 +61,9 @@
         <p class="small muted" id="view-note"></p>
         <div class="block" id="next-box"><h2>Next passes, and how much they cover</h2><div class="passes" id="next"></div></div>
         <a class="line-link" id="snowline" href="/snow/terrain.html"></a>
-        <div class="block"><h2>Snow depth by range</h2><p class="small muted">Average of the snow stations, and the change in 7 days.</p><div id="ranges"></div></div>
+        <div class="block"><h2 id="ranges-title">Snow depth by range</h2>
+          <div class="seg" id="st-seg" role="group" aria-label="What the snow stations show" hidden><button type="button" id="st-depth" aria-pressed="true">Depth now</button><button type="button" id="st-ahead" aria-pressed="false">Next 7 days</button></div>
+          <p class="small muted" id="ranges-note">Average of the snow stations, and the change in 7 days.</p><div id="ranges"></div></div>
         <details id="season-box"><summary>Season snow depth</summary><div id="season-chart"></div></details>
         <details id="wind-box"><summary>Wind, last 48 hours</summary><div id="wind-list"></div></details>
         <details><summary>Ground check</summary><div class="rows" id="facts"></div></details>
@@ -96,7 +98,7 @@
 
   <div id="legend" class="key">
     <span><i class="sw snow"></i>Snow</span><span><i class="sw cloud"></i>Cloud</span><span><i class="sw unseen"></i>Not seen</span>
-    <span class="wide"><i class="ramp"></i>Stations, least to most snow</span><span class="wide"><i class="fan"></i>Webcam</span>
+    <span class="wide"><i class="ramp"></i><span id="station-key">Stations, least to most snow</span></span><span class="wide"><i class="fan"></i>Webcam</span>
   </div>
   <div id="wind-bar" hidden><b>Wind</b><input type="range" id="wind-hour" min="0" max="47" value="47" aria-label="Wind map hour"><span id="wind-time"></span></div>
   <div id="busy" role="status" aria-live="polite" hidden><span class="ito" aria-hidden="true"><img class="base" src="/snow/img/ito-base.png" alt=""><img class="sat" src="/snow/img/ito-sat.png" alt=""></span><span>Loading snow map</span></div>

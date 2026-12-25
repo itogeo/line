@@ -64,6 +64,7 @@ latest views), `build_terrain_stats.py` (snow by elevation, aspect and range),
 | `build_terrain_grid.py` | when the area changes | Elevation, aspect, forest and range grid → `data/terrain_grid.npz`, `site/data/terrain_classes.webp`. Imported by `build_terrain_stats.py`. |
 | `fetch_mesonet_snow.py` | daily | Valley snow depth from the Montana Mesonet → `mesonet_snow.json`. |
 | `fetch_wind.py` | hourly | RTMA wind grid and station wind (Mesonet, SNOTEL, NWS) → R2 `wind/`. Needs `pygrib`, which `snowline-wind.yml` installs. |
+| `fetch_forecast.py` | hourly | NOAA (NWS) snow forecast for the next 7 days at each SNOTEL station → R2 `wind/snow_7d.json`. The map hides it when it is over 12 hours old. |
 | `file_feedback.py` | daily | Files feedback sent from the site as GitHub issues. |
 | `build_station_pixels.py`, `classifier_eval.py` | by hand | The classifier bench behind `docs/snow-classifier.md`. |
 | `export_cogs.py` | per map | Class COGs (0 ground, 1 snow, 2 cloud, 3 nodata) from the snow WebPs, for open data. |

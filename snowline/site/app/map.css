@@ -49,6 +49,7 @@ i { font-style: normal; }
 
 #legend { position: absolute; z-index: 3; left: 436px; bottom: calc(var(--tl) + 10px); padding: 7px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); } .no-panel #legend { left: 12px; }
 .ramp { width: 44px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #ff5252, #ffb74d, #e0f7fa, #26c6da, #0288d1); }
+.ahead .ramp { background: linear-gradient(90deg, #8a97a5, #e0f7fa, #80deea, #26c6da, #0288d1); }
 .fan { width: 15px; height: 13px; background: conic-gradient(from -32deg at 50% 100%, #43be5a 0 64deg, transparent 64deg); }
 #wind-bar { position: absolute; z-index: 4; bottom: calc(var(--tl) + 54px); left: 436px; width: 330px; display: flex; align-items: center; gap: 12px; padding: 4px 14px; background: var(--card); border: 1px solid var(--line-strong); border-radius: 8px; box-shadow: var(--shadow); font-size: 13px; } #wind-time { min-width: 78px; text-align: right; font: 12px var(--mono); }
 
@@ -70,6 +71,8 @@ i { font-style: normal; }
 #detail > div > h2 { font-size: 16px; padding-right: 26px; }
 .back { justify-self: start; min-height: 44px; margin: -8px 0 -8px -6px; padding: 0 10px 0 6px; border: 0; background: none; color: var(--snow); font-weight: 600; }
 .big { font: 700 28px/1.15 var(--mono); color: #8bd3f7; } .big small { font: 14px var(--font); color: var(--ink-2); }
+.fc h3 { font-size: 14px; } .fc-days { display: flex; align-items: flex-end; gap: 4px; } .fc-days div { flex: 1; display: grid; justify-items: center; gap: 3px; font: 12px var(--mono); }
+.fc-days i { width: 100%; max-width: 30px; background: var(--snow); border-radius: 3px 3px 0 0; } .fc-days b { font-weight: 600; } .fc-days span { color: var(--ink-2); }
 .look { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); } .look:first-child { border-top: 0; } .look span:last-child { margin-left: auto; color: var(--ink-2); }
 
 #busy { position: absolute; z-index: 4; top: 14px; left: calc(50% + 150px); transform: translateX(-50%); display: flex; align-items: center; gap: 9px; padding: 8px 15px 8px 11px; background: var(--card); border: 1px solid var(--line-strong); border-radius: 99px; box-shadow: var(--shadow); font-size: 14px; font-weight: 600; white-space: nowrap; }
