@@ -34,7 +34,7 @@ export const SPOTS = WEBCAMS.reduce((out, c) => {
   title: [...new Set(s.cams.map(c => names(c).place))].join(' / ') }));
 
 // ── When pictures were taken: asked for together, up to 20 at a time ──
-const keyOf = cam => cam.type === 'faa' ? ['faa', cam.src] : /^https:\/\/(img\.youtube|video\.)/.test(cam.src) ? null : ['u', cam.src];
+const keyOf = cam => cam.type === 'youtube' ? null : cam.type === 'faa' ? ['faa', cam.src] : /^https:\/\/(img\.youtube|video\.)/.test(cam.src) ? null : ['u', cam.src];
 let queue = new Map(), timer;
 function timeOf(cam) {
   const key = keyOf(cam);
@@ -58,9 +58,9 @@ function ask() {
 export function thumb(cam, group = [cam], title) {
   const n = names(cam), b = document.createElement('button');
   b.type = 'button'; b.className = 'cam';
-  const still = cam.type !== 'iframe';
+  const still = cam.type !== 'iframe', video = cam.type === 'youtube';
   b.innerHTML = `<span class="cam-pic">${still ? `<img alt="${esc(cam.name)}" decoding="async">` : ''}<span class="cam-none">${still ? 'No picture right now' : '▶ Live video'}</span></span>
-    <span class="cam-name">${esc(title ?? n.view)}</span><span class="cam-time">${still ? '' : 'Live'}</span>`;
+    <span class="cam-name">${esc(title ?? n.view)}</span><span class="cam-time">${still && !video ? '' : 'Live video'}</span>`;
   b.classList.toggle('live', !still);
   b.onclick = () => openViewer(cam, group);
   const img = b.querySelector('img');
@@ -68,7 +68,7 @@ export function thumb(cam, group = [cam], title) {
   b.load = () => {
     if (!img) return;
     img.src = camSrc(cam, Math.floor(Date.now() / REFRESH));
-    timeOf(cam).then(t => showTime(b.querySelector('.cam-time'), t));
+    if (!video) timeOf(cam).then(t => showTime(b.querySelector('.cam-time'), t));
   };
   return b;
 }
@@ -90,7 +90,7 @@ function build() {
   const q = s => dlg.querySelector(s);
   q('.v-x').onclick = () => dlg.close();
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
-  dlg.addEventListener('close', () => { S.turn++; q('img').removeAttribute('src'); });
+  dlg.addEventListener('close', () => { S.turn++; q('iframe')?.remove(); q('img').removeAttribute('src'); });
   q('.v-prev').onclick = () => step(-1); q('.v-next').onclick = () => step(1);
   dlg.addEventListener('keydown', e => {
     e.stopPropagation();   // the map's own arrow keys change the day
@@ -115,13 +115,14 @@ export function openViewer(cam, list = [cam]) {
 }
 async function view(i) {
   S.i = i;
-  const mine = ++S.turn, cam = S.list[i], n = names(cam), q = s => dlg.querySelector(s), live = cam.type === 'iframe';
+  const mine = ++S.turn, cam = S.list[i], n = names(cam), q = s => dlg.querySelector(s), live = cam.type === 'iframe', video = cam.type === 'youtube';
+  q('iframe')?.remove();
   q('h2').textContent = n.place === n.view ? n.place : `${n.place}, ${n.view}`;
-  q('.v-time').textContent = live ? 'Live video' : ''; q('.v-time').classList.remove('old');
+  q('.v-time').textContent = live || video ? 'Live video' : ''; q('.v-time').classList.remove('old');
   q('.v-past').hidden = true;
   q('.v-foot a').href = cam.link; q('.v-foot a').textContent = live ? 'Watch the live video ↗' : 'Source ↗';
   dlg.classList.toggle('one', S.list.length < 2);
-  dlg.classList.remove('dead'); dlg.classList.toggle('live', live);
+  dlg.classList.remove('dead'); dlg.classList.toggle('live', live); dlg.classList.toggle('video', video);
   q('img').alt = cam.name;
   live ? q('img').removeAttribute('src') : q('img').src = camSrc(cam, Math.floor(Date.now() / REFRESH));
   const same = S.list.filter(c => names(c).place === n.place);
@@ -131,7 +132,13 @@ async function view(i) {
     b.onclick = () => view(S.list.indexOf(c));
     return b;
   })));
-  if (live) return;
+  if (video) {   // plays here, without sound, over its still
+    const f = document.createElement('iframe');
+    f.title = `${cam.name}, live video`; f.allow = 'autoplay; fullscreen; picture-in-picture'; f.allowFullscreen = true;
+    f.src = `https://www.youtube-nocookie.com/embed/${cam.src}?autoplay=1&mute=1&playsinline=1&rel=0`;
+    q('img').after(f);
+  }
+  if (live || video) return;
   const t = await timeOf(cam);
   if (mine !== S.turn) return;
   showTime(q('.v-time'), t);
@@ -171,7 +178,9 @@ export function spotCams(i) {
   const s = SPOTS[i], el = document.createElement('div');
   el.className = 'cam-spot';
   el.innerHTML = `<h2>${esc(s.title)}</h2><div class="cam-grid n${Math.min(3, s.cams.length)}"></div>`;
+  // A place can have a dozen cameras: only the pictures scrolled to are loaded.
+  const near = new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) { near.unobserve(e.target); e.target.load(); } }));
   const places = new Set(s.cams.map(c => names(c).place)).size;
-  for (const c of s.cams) { const t = thumb(c, s.cams, places > 1 ? c.name.replace(' — ', ' ') : undefined); el.lastChild.append(t); t.load(); }
+  for (const c of s.cams) { const t = thumb(c, s.cams, places > 1 ? c.name.replace(' — ', ' ') : undefined); el.lastChild.append(t); near.observe(t); }
   return el;
 }

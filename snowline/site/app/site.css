@@ -126,8 +126,9 @@ figure { min-width: 0; }
 .viewer { width: min(1040px, calc(100vw - 20px)); max-width: none; max-height: calc(100dvh - 20px); padding: 14px; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--card); color: var(--ink); }
 .viewer::backdrop { background: rgba(4,8,16,.8); }
 .v-top { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 10px; } .v-x { flex: none; width: 44px; height: 44px; margin: -6px -6px 0 0; border: 0; background: none; font-size: 18px; color: var(--ink-2); }
-.v-pic { position: relative; display: grid; place-items: center; background: var(--paper); border-radius: var(--r-s); overflow: hidden; height: min(66dvh, 62vw); min-height: 210px; } .v-pic img { width: 100%; height: 100%; object-fit: contain; }
+.v-pic { position: relative; display: grid; place-items: center; background: var(--paper); border-radius: var(--r-s); overflow: hidden; height: min(66dvh, 62vw); min-height: 210px; } .v-pic img { width: 100%; height: 100%; object-fit: contain; } .v-pic iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .v-prev, .v-next { position: absolute; top: 50%; translate: 0 -50%; width: 44px; height: 60px; border: 0; border-radius: var(--r-s); background: rgba(8,14,26,.6); font-size: 28px; } .v-prev { left: 8px; } .v-next { right: 8px; } .viewer.one .v-prev, .viewer.one .v-next { display: none; }
+@media (max-width: 760px) { .viewer.video .v-prev, .viewer.video .v-next { display: none; } }   /* they would cover YouTube's own buttons */
 .v-past { display: flex; align-items: center; gap: 12px; margin-top: 10px; font: 12px var(--mono); color: var(--ink-2); white-space: nowrap; }
 .v-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; } .v-foot a { white-space: nowrap; }
 input[type="range"] { flex: 1; min-width: 0; height: 30px; margin: 0; accent-color: var(--snow); }

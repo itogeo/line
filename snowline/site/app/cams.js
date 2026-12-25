@@ -19,12 +19,22 @@ export const WEBCAMS = [
   { name: 'BZN Airport — Taxiway F Live', lat: 45.7775, lon: -111.1527, bearing:  45, type: 'iframe', src: 'https://video.nest.com/embedded/live/6Bfv8C4CVw?autoplay=0', link: 'https://video.nest.com/live/6Bfv8C4CVw', group: 'Bozeman Area' },
 
   // ── Bridger Bowl ──────────────────────────────────────────────────
-  // Coordinates from OSM lift/parking data; cameras spread base→ridge
-  { name: 'Bridger Bowl — Parking Lot',   lat: 45.8166, lon: -110.8935, bearing: 175, type: 'img',   src: 'https://webcam-images.s3-us-west-1.amazonaws.com/parking_lot.jpg',  link: 'https://bridgerbowl.com/weather/webcams', group: 'Bridger Bowl' },
-  { name: 'Bridger Bowl — Apron',         lat: 45.8177, lon: -110.8977, bearing: 200, type: 'img',   src: 'https://webcam-images.s3-us-west-1.amazonaws.com/apron.jpg',          link: 'https://bridgerbowl.com/weather/webcams', group: 'Bridger Bowl' },
-  { name: 'Bridger Bowl — Ridge East',    lat: 45.8355, lon: -110.8995, bearing: 100, type: 'img',   src: 'https://webcam-images.s3-us-west-1.amazonaws.com/RidgeEast.jpg',      link: 'https://bridgerbowl.com/weather/webcams', group: 'Bridger Bowl' },
-  { name: 'Bridger Bowl — Alpine Lift',   lat: 45.8290, lon: -110.9219, bearing: 215, type: 'img',   src: 'https://webcam-images.s3-us-west-1.amazonaws.com/alpine_lift.jpg',   link: 'https://bridgerbowl.com/weather/webcams', group: 'Bridger Bowl' },
-  { name: 'Bridger Bowl — Red Chair Live', lat: 45.8255, lon: -110.9140, bearing: 200, type: 'iframe', src: 'https://www.youtube.com/embed/playlist?list=PLtlKPoVnCL8k1uFuXB5id3Tvz1BC2yX-B&rel=0&modestbranding=1&playsinline=1', link: 'https://bridgerbowl.com/weather/webcams', group: 'Bridger Bowl' },
+  // All 12 cameras on bridgerbowl.com/weather/webcams, with its names (checked 2026-12-24).
+  // Placed at the lift or building in OpenStreetMap that each is named for; directions read
+  // from the pictures. Red Chair is the snow stake at the top of the Bridger lift.
+  // If a live video stops, copy its new YouTube id from that page.
+  { name: 'Bridger Bowl — Red Chair', lat: 45.8164, lon: -110.9268, bearing: 90, type: 'youtube', src: 'AHARPwavQ_0', link: 'https://bridgerbowl.com/weather/webcams', group: 'Bridger Bowl' },
+  { name: 'Bridger Bowl — Sunnyside Live', lat: 45.8181, lon: -110.8980, bearing: 285, type: 'youtube', src: 'u44mZvwngcY', link: 'https://bridgerbowl.com/weather/webcams', group: 'Bridger Bowl' },
+  { name: 'Bridger Bowl — Base Area', lat: 45.8179, lon: -110.8965, bearing: 80, type: 'img', src: 'https://webcam-images.s3-us-west-1.amazonaws.com/parking_lot.jpg', link: 'https://bridgerbowl.com/weather/webcams', group: 'Bridger Bowl' },
+  { name: 'Bridger Bowl — Parking Lot', lat: 45.8174, lon: -110.9294, bearing: 90, type: 'img', src: 'https://webcam-images.s3-us-west-1.amazonaws.com/RidgeParkingLot.jpg', link: 'https://bridgerbowl.com/weather/webcams', group: 'Bridger Bowl' },
+  { name: 'Bridger Bowl — Sunnyside Lift', lat: 45.8181, lon: -110.8980, bearing: null, type: 'img', src: 'https://webcam-images.s3-us-west-1.amazonaws.com/quad.jpg', link: 'https://bridgerbowl.com/weather/webcams', group: 'Bridger Bowl' },
+  { name: 'Bridger Bowl — Alpine Apron', lat: 45.8219, lon: -110.9086, bearing: 270, type: 'img', src: 'https://webcam-images.s3-us-west-1.amazonaws.com/apron.jpg', link: 'https://bridgerbowl.com/weather/webcams', group: 'Bridger Bowl' },
+  { name: 'Bridger Bowl — Alpine Cabin', lat: 45.8260, lon: -110.9107, bearing: 260, type: 'img', src: 'https://webcam-images.s3-us-west-1.amazonaws.com/alpine_cabin.jpg', link: 'https://bridgerbowl.com/weather/webcams', group: 'Bridger Bowl' },
+  { name: 'Bridger Bowl — Bridger Lift', lat: 45.8164, lon: -110.9268, bearing: 90, type: 'img', src: 'https://webcam-images.s3-us-west-1.amazonaws.com/bridger_lift.jpg', link: 'https://bridgerbowl.com/weather/webcams', group: 'Bridger Bowl' },
+  { name: 'Bridger Bowl — Deer Park', lat: 45.8163, lon: -110.9119, bearing: 270, type: 'img', src: 'https://webcam-images.s3-us-west-1.amazonaws.com/dpc.jpg', link: 'https://bridgerbowl.com/weather/webcams', group: 'Bridger Bowl' },
+  { name: 'Bridger Bowl — Ridge East', lat: 45.8174, lon: -110.9294, bearing: 90, type: 'img', src: 'https://webcam-images.s3-us-west-1.amazonaws.com/ridge_east.jpg', link: 'https://bridgerbowl.com/weather/webcams', group: 'Bridger Bowl' },
+  { name: 'Bridger Bowl — Ridge South', lat: 45.8174, lon: -110.9294, bearing: 180, type: 'img', src: 'https://webcam-images.s3-us-west-1.amazonaws.com/ridge_south.jpg', link: 'https://bridgerbowl.com/weather/webcams', group: 'Bridger Bowl' },
+  { name: 'Bridger Bowl — Ridge West', lat: 45.8174, lon: -110.9294, bearing: 270, type: 'img', src: 'https://webcam-images.s3-us-west-1.amazonaws.com/ridge_west.jpg', link: 'https://bridgerbowl.com/weather/webcams', group: 'Bridger Bowl' },
 
   // ── Big Sky ───────────────────────────────────────────────────────
   { name: 'Big Sky — Lone Peak',          lat: 45.2855, lon: -111.4016, bearing: 185, type: 'img',   src: 'https://img.youtube.com/vi/6iW7bdSavUo/maxresdefault.jpg',            link: 'https://bigskyresort.com/the-mountain/web-cams', group: 'Big Sky' },
@@ -126,6 +136,8 @@ export const WEBCAMS = [
 export function camSrc(cam, ts) {
   if (cam.type === 'img')   return cam.src + '?t=' + ts;
   if (cam.type === 'proxy') return '/snow/api/camproxy?url=' + encodeURIComponent(cam.src) + '&t=' + ts;
+  // A live YouTube video's own still, renewed about every 5 minutes.
+  if (cam.type === 'youtube') return `https://i.ytimg.com/vi/${cam.src}/maxresdefault_live.jpg?t=${ts}`;
   if (cam.type === 'faa')   return '/snow/api/faacam?id=' + cam.src + '&t=' + ts;
   return '';
 }

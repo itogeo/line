@@ -77,6 +77,10 @@ come. A click picks the nearest map day; with a mouse, dragging scrubs and the m
 Phones get at least 16 px a day and flick sideways. Basis: Schwab et al., CHI 2019 (keep the strip long,
 show little context for short hops) and foto-webcam.eu (load the picture on release).
 
+**Bridger Bowl.** All 12 cameras on their webcam page (2026-12-24). Red Chair, the snow stake, and Sunnyside
+are YouTube live videos: type `youtube` in `cams.js`, with a still renewed about every 5 minutes, playing in
+the viewer. If one stops, copy its new video id from bridgerbowl.com/weather/webcams.
+
 **Webcam times.** `/snow/api/camtimes` reads each picture's own time (the host's Last-Modified, or the
 FAA API); amber means over three hours old. `/snow/api/faahistory` lists about six hours of FAA pictures
 for the slider in the viewer. YouTube stills carry no time. Snowline stores no webcam pictures, so there
