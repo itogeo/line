@@ -5,6 +5,8 @@ import { today, seasonOf, addDays, fmtDay, fmtShort, fmtFull, ago } from './date
 import { CLASS_OF_ALPHA, layersFor, canFill, fillByDefault, photoDays, cover, isSnotel, readingAt, regionDepth, nextPasses, inside, miles, feet, data, mapMeta, snotelSeason } from './snow.js';
 import { depthChart } from './charts.js';
 import * as wind from './wind.js';
+import * as forecast from './forecast.js';
+import * as weather from './weather.js';
 import { byRange } from './ranges.js';
 import { Timeline, timelineDays } from './timeline.js';
 import { addCams, showCams, spotCams, SPOTS } from './cam-ui.js';
@@ -19,6 +21,7 @@ const S = {
   dates: [], stats: {}, date: null, meta: null,
   // Snow over the satellite photo on big screens. Phones start with the snow alone: half the download and memory.
   photo: hash.get('show') ? hash.get('show') !== 'snow' : !isSheet(), snow: hash.get('show') !== 'photo', fade: 0.75, fill: false, fillChoice: { latest: true, pass: false }[hash.get('view')],
+  forecast: null, show: { past: 'past', forecast: 'ahead' }[hash.get('stations')] || 'depth',   // what the station numbers are: depth, or the snow of the last or next 7 days
   stations: [], normals: null, passes: [], terrain: null, agreement: null,
   on: { stations: true, cams: true, wind: false, relief: true, tilt: false },
 };
@@ -122,7 +125,7 @@ function renderStrip() {
   const s = seasonOf(S.date);
   S.strip = s.year;
   $('season').value = s.year;
-  timeline.set(timelineDays({ season: s, dates: S.dates, stats: S.stats, passes: S.passes, next: nextPasses(S.passes, today(), 12), today: today() }));
+  timeline.set(timelineDays({ season: s, dates: S.dates, stats: S.stats, passes: S.passes, next: nextPasses(S.passes, today(), 12), snow: S.seasonYear === s.year ? weather.byDate(S.stations.filter(isSnotel), S.forecast) : {}, today: today() }));
 }
 function renderAll() {
   const m = S.meta, c = cover(m, S.fill), d = regionDepth(S.stations.filter(isSnotel), stationDay(), S.normals);
@@ -165,8 +168,27 @@ const meanDays = (list, end, n) => Array.from({ length: n }, (_, i) => addDays(e
   const v = list.map(s => readingAt(s.history, date, 2)?.depth_in).filter(x => x != null);
   return v.length ? { date, depth_in: v.reduce((a, b) => a + b, 0) / v.length } : null;
 }).filter(Boolean);
+/** The forecast is only shown with the newest map: on an older day it would sit beside old depths. */
+const canAhead = () => !!S.forecast && S.date === newest();
+const showing = () => S.show === 'ahead' && !canAhead() ? 'depth' : S.show;
+for (const k of ['depth', 'past', 'ahead']) $(`st-${k}`).onclick = () => { S.show = k; remember({ stations: { past: 'past', ahead: 'forecast' }[k] }); renderAll(); };
+/** New snow at a station over the last or next 7 days, or null. */
+const newSnow = s => showing() === 'ahead' ? S.forecast[s.id]?.total ?? null : weather.past(s.history, stationDay(), 7)?.snow ?? null;
 function renderRanges() {
-  const day = stationDay();
+  const day = stationDay(), show = showing(), ahead = show === 'ahead', ends = S.forecast && Object.values(S.forecast)[0]?.end;
+  $('st-ahead').hidden = !canAhead();
+  for (const k of ['depth', 'past', 'ahead']) $(`st-${k}`).setAttribute('aria-pressed', k === show);
+  $('ranges-title').textContent = { depth: 'Snow depth by range', past: 'New snow by range', ahead: 'Snow forecast by range' }[show];
+  $('ranges-note').textContent = ahead ? `NOAA forecast of new snow at the snow stations, from now to ${fmtDay(ends)}. Average for each range.` : show === 'past' ? `How much deeper the snow got, added up over the 7 days before ${S.date === newest() ? 'today' : `and on ${fmtDay(day)}`}. Snow settles, so more than that fell.` : 'Average of the snow stations, and the change in 7 days.';
+  $('station-key').textContent = ahead ? 'Snow forecast, least to most' : show === 'past' ? 'New snow, least to most' : 'Stations, least to most snow';
+  document.body.classList.toggle('new-snow', show !== 'depth');
+  if (show !== 'depth') {
+    const mean = l => l.reduce((a, s) => a + newSnow(s), 0) / l.length;
+    $('ranges').innerHTML = byRange(S.stations.filter(s => isSnotel(s) && newSnow(s) != null)).map(([name, list]) => ({ name, list, v: mean(list) })).sort((a, b) => b.v - a.v).map(({ name, list, v }) =>
+      `<details><summary><span>${name} <i>(${list.length})</i></span><span></span><span></span><b>${weather.amount(v)}</b></summary>
+      ${[...list].sort((a, b) => newSnow(b) - newSnow(a)).map(s => `<button type="button" data-station="${s.id}"><span>${esc(s.name)}</span><i>${Math.round(s.elevation_ft).toLocaleString()} ft</i><b>${weather.amount(newSnow(s))}</b></button>`).join('')}</details>`).join('');
+    return;
+  }
   $('ranges').innerHTML = byRange(S.stations.filter(isSnotel)).map(([name, list]) => {
     const d = regionDepth(list, day), week = meanDays(list, day, 8).map(p => p.depth_in), lo = Math.min(...week), span = Math.max(...week) - lo || 1, ch = Math.round(d.change7 ?? 0);
     const line = week.map((v, i) => `${i ? 'L' : 'M'}${(2 + i / (week.length - 1 || 1) * 44).toFixed(1)},${(14 - (v - lo) / span * 11).toFixed(1)}`).join('');
@@ -235,7 +257,7 @@ async function loadSeason(s) {
   const d = await snotelSeason(s.year, seasonOf(today()).year);
   if (S.seasonYear !== s.year) return;
   S.stations = d?.stations || [];
-  if (S.meta) renderAll();
+  if (S.meta) { renderAll(); renderStrip(); }
 }
 const points = list => ({ type: 'FeatureCollection', features: list.map(p => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon, p.lat] }, properties: p.props })) });
 /** Red for the least snow of any station that day, through white, to deep blue for the most. */
@@ -243,6 +265,10 @@ const RAMP = ['#ff5252', '#ffb74d', '#e0f7fa', '#26c6da', '#0288d1'];
 function setStations() {
   const day = stationDay(), list = S.stations.filter(isSnotel).map(s => ({ s, r: readingAt(s.history, day) }));
   const order = list.filter(x => x.r).map(x => x.r.depth_in).sort((a, b) => a - b);
+  if (showing() !== 'depth') {
+    map.getSource('stations')?.setData(points(S.on.stations ? list.map(({ s }) => ({ s, v: newSnow(s) })).filter(x => x.v != null).map(({ s, v }) => ({ ...s, props: { id: s.id, name: s.name, label: weather.amount(v), depth: v, color: forecast.colorOf(v) } })) : []));
+    return;
+  }
   map.getSource('stations')?.setData(points(S.on.stations ? list.map(({ s, r }) =>
     ({ ...s, props: { id: s.id, name: s.name, label: r ? inches(r.depth_in) : '', depth: r?.depth_in ?? -1, color: r ? RAMP[Math.min(4, Math.floor(order.indexOf(r.depth_in) / order.length * 5))] : '#8a97a5' } })) : []));
 }
@@ -372,6 +398,7 @@ function openStation(id, fly) {
   const peak = s.history.reduce((a, h) => h.depth_in != null && h.date <= day && h.depth_in > (a?.depth_in ?? 0) ? h : a, null);
   detail(`<div><h2>${esc(s.name)}</h2><p class="muted">Snow station at ${Math.round(s.elevation_ft).toLocaleString()} ft</p></div>
     <p class="big">${r ? `${inches(r.depth_in)} <small>deep on ${fmtShort(r.date)}</small>` : '<small>No reading for this day</small>'}</p>
+    ${weather.strip(s, day, S.date === newest() ? S.forecast?.[id] : null)}
     ${depthChart(s.history, seasonOf(S.date), { median, day, width: paneWidth() })}
     <div class="rows">
       ${d.change7 != null ? `<div class="row"><span>Change in a week</span><span>${d.change7 > 0 ? '+' : ''}${inches(d.change7)}</span></div>` : ''}
@@ -497,6 +524,7 @@ async function start() {
   later('/snow/data/sat_availability.json', d => { S.passes = d.rows || []; if (S.date) { renderStrip(); timeline.mark(S.date); } });
   later('/snow/data/terrain_stats.json', d => S.terrain = d.dates);
   later('/snow/data/snotel_agreement.json', d => S.agreement = d.dates);
+  forecast.load().then(f => { S.forecast = f; if (S.meta) { renderAll(); renderStrip(); } });
   await ready(map);
   const kind = saved('snowline_base');
   if (kind === 'dark' || kind === 'sat') base(kind);

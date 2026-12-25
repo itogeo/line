@@ -156,3 +156,38 @@ test('every snow station is in one range', () => {
   const st = json('data/snotel_season.json').stations.filter(S.isSnotel), groups = R.byRange(st);
   assert.equal(groups.reduce((n, [, l]) => n + l.length, 0), st.length);
 });
+test('the snow forecast adds up from today on, and an old one is not shown', async () => {
+  const F = await import(A + 'forecast.js'), now = Date.parse('2026-12-25T18:00:00Z');
+  const d = { generated: '2026-12-25T17:00:00Z', stations: { x: { grid_ft: 7000, days: [{ date: '2026-12-24', snow_in: 9 }, { date: '2026-12-25', snow_in: 1.5 }, { date: '2026-12-26', snow_in: 2 }] } } };
+  assert.equal(F.read(d, now).x.total, 3.5);
+  assert.equal(F.read(d, now).x.end, '2026-12-26');
+  assert.equal(F.read(d, now + 12 * 3600e3), null);
+  assert.equal(F.read(null, now), null);
+});
+const X = await import(A + 'weather.js');
+const wx = (...rows) => rows.map(([date, depth_in, swe_in, precip_in, hi_f, lo_f]) => ({ date, depth_in, swe_in, precip_in, hi_f, lo_f }));
+test('new snow is the rise in depth, and a rise with no new water is not snow', () => {
+  const h = wx(['2026-12-18', 10, 2, 3], ['2026-12-19', 14, 2.4, 3.4, 30, 12], ['2026-12-20', 12, 2.4, 3.4], ['2026-12-21', 14, 2.4, 3.4], ['2026-12-22', 15, 2.4, 3.5], ['2026-12-23', null, null, null, 5, -9]);
+  const m = X.measured(h);
+  assert.deepEqual(['19', '20', '21', '22', '23'].map(d => m[`2026-12-${d}`].snow), [4, 0, 0, 1, null]);   // rise, settling, sensor noise, gauge only, no reading
+  assert.equal(m['2026-12-18'].snow, null);                                                                 // no day before it
+  assert.equal(X.past(h, '2026-12-24', 3).snow, 1); assert.equal(X.past(h, '2026-12-24', 3).end, '2026-12-22');   // ends at the newest reading
+  assert.equal(X.past(h, '2026-12-22', 7), null);                                                           // too few days to add up
+  assert.equal(X.past(h, '2026-12-28', 1), null);
+});
+test('a station shows measured days, then forecast days, and never a forecast on an old map', () => {
+  const h = Array.from({ length: 20 }, (_, i) => ({ date: D.addDays('2026-12-04', i), depth_in: 10 + i, swe_in: 1 + i / 10, hi_f: 40, lo_f: 5 }));   // to Dec 23
+  const s = { elevation_ft: 8000, history: h }, f = { grid_ft: 7000, end: '2026-12-26', days: ['2026-12-24', '2026-12-25', '2026-12-26'].map(date => ({ date, snow_in: 2, water_in: 0.1 })) };
+  const now = X.strip(s, '2026-12-24', f), old = X.strip(s, '2026-12-15', null), n = (t, r) => (t.match(r) || []).length;
+  assert.equal(n(now, /class="ahead( on)?" title/g), 3); assert.equal(n(now, /title="/g), 9);
+  assert.match(now, /Forecast to Sat, Dec 26<\/th><td>6″<\/td><td>0\.3″/); assert.match(now, /1,000 ft lower/);
+  assert.ok(!/forecast/i.test(old)); assert.match(old, /Next 7 days<\/th><td>7″/);
+  assert.equal(X.strip({ elevation_ft: 1, history: [] }, '2026-12-15', null), '');
+});
+test('the timeline carries the average new snow, measured or forecast', () => {
+  const st = Array.from({ length: 5 }, (_, i) => ({ id: `${i}`, history: wx(['2026-12-22', 10, 1], ['2026-12-23', 10 + i, 1.5]) }));
+  const by = X.byDate(st, Object.fromEntries(st.map(s => [s.id, { days: [{ date: '2026-12-24', snow_in: 3 }] }])));
+  assert.deepEqual(by['2026-12-23'], { snow: 2, ahead: false }); assert.deepEqual(by['2026-12-24'], { snow: 3, ahead: true });
+  const d = strip({ snow: by }).find(x => x.date === '2026-12-24');
+  assert.equal(d.snow, 3); assert.ok(d.ahead);
+});

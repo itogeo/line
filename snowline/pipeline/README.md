@@ -56,7 +56,7 @@ latest views), `build_terrain_stats.py` (snow by elevation, aspect and range),
 | `prune_r2.py` | per run | Deletes old true-colour tiles from R2. CI keeps the newest 10 dates and everything since the season start (`--keep-truecolor-since`). Snow tiles are kept forever (`--keep-snow 0`). |
 | `build_sat_availability.py` | daily | Every S2 pass over the AOI from the index → `sat_availability.json` + `scenes.json`. |
 | `check_new_clear_pass.py` | daily | Prints the newest good/excellent pass without a map, so the daily job can trigger processing early. The imagery workflow also runs on its own schedule. |
-| `build_snotel_season.py` | daily | SNOTEL depth and SWE for the season → `snotel_season_{YEAR}.json` (+ `snotel_season.json` for the current one). `--season 2025` rebuilds an archive. |
+| `build_snotel_season.py` | daily | SNOTEL depth, SWE, precipitation, high and low for the season → `snotel_season_{YEAR}.json` (+ `snotel_season.json` for the current one). `--season 2025` rebuilds an archive. |
 | `build_snow_timeline.py` | weekly | `s2:snow_ice_percentage` per tile since 2015 → `snow_timeline.json`. Metadata only. |
 | `build_snotel_agreement.py` | after maps | Satellite vs SNOTEL → `snotel_agreement.json`. |
 | `build_composite.py` | per run | Latest view (newest clear look per pixel over the last 10 days) and recent view (newest look, cloud included) → `latest_r*c*` and `recent_r*c*` files + `latest` and `recent` in snowline.json. `--upload` in CI. |
@@ -64,6 +64,7 @@ latest views), `build_terrain_stats.py` (snow by elevation, aspect and range),
 | `build_terrain_grid.py` | when the area changes | Elevation, aspect, forest and range grid → `data/terrain_grid.npz`, `site/data/terrain_classes.webp`. Imported by `build_terrain_stats.py`. |
 | `fetch_mesonet_snow.py` | daily | Valley snow depth from the Montana Mesonet → `mesonet_snow.json`. |
 | `fetch_wind.py` | hourly | RTMA wind grid and station wind (Mesonet, SNOTEL, NWS) → R2 `wind/`. Needs `pygrib`, which `snowline-wind.yml` installs. |
+| `fetch_forecast.py` | hourly | NOAA (NWS) snow, water, gust and temperature forecast for the next 7 days at each SNOTEL station → R2 `wind/snow_7d.json`. The map hides it when it is over 12 hours old. |
 | `file_feedback.py` | daily | Files feedback sent from the site as GitHub issues. |
 | `build_station_pixels.py`, `classifier_eval.py` | by hand | The classifier bench behind `docs/snow-classifier.md`. |
 | `export_cogs.py` | per map | Class COGs (0 ground, 1 snow, 2 cloud, 3 nodata) from the snow WebPs, for open data. |

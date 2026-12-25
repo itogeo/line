@@ -1,7 +1,7 @@
 /* The map page: the map, a panel on the left, tools on the right, the season along the bottom.
    On phones the panel is a sheet that sits on top of the timeline. */
 .map-page { overflow: hidden; overscroll-behavior: none; }
-.map-page main { position: fixed; inset: calc(var(--nav) + env(safe-area-inset-top)) 0 0 0; --tl: 88px; }
+.map-page main { position: fixed; inset: calc(var(--nav) + env(safe-area-inset-top)) 0 0 0; --tl: 94px; }
 #map { position: absolute; inset: 0 0 var(--tl) 0; background: #f1eee4; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 i { font-style: normal; }
@@ -49,6 +49,7 @@ i { font-style: normal; }
 
 #legend { position: absolute; z-index: 3; left: 436px; bottom: calc(var(--tl) + 10px); padding: 7px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); } .no-panel #legend { left: 12px; }
 .ramp { width: 44px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #ff5252, #ffb74d, #e0f7fa, #26c6da, #0288d1); }
+.new-snow .ramp { background: linear-gradient(90deg, #8a97a5, #e0f7fa, #80deea, #26c6da, #0288d1); }
 .fan { width: 15px; height: 13px; background: conic-gradient(from -32deg at 50% 100%, #43be5a 0 64deg, transparent 64deg); }
 #wind-bar { position: absolute; z-index: 4; bottom: calc(var(--tl) + 54px); left: 436px; width: 330px; display: flex; align-items: center; gap: 12px; padding: 4px 14px; background: var(--card); border: 1px solid var(--line-strong); border-radius: 8px; box-shadow: var(--shadow); font-size: 13px; } #wind-time { min-width: 78px; text-align: right; font: 12px var(--mono); }
 
@@ -70,6 +71,11 @@ i { font-style: normal; }
 #detail > div > h2 { font-size: 16px; padding-right: 26px; }
 .back { justify-self: start; min-height: 44px; margin: -8px 0 -8px -6px; padding: 0 10px 0 6px; border: 0; background: none; color: var(--snow); font-weight: 600; }
 .big { font: 700 28px/1.15 var(--mono); color: #8bd3f7; } .big small { font: 14px var(--font); color: var(--ink-2); }
+.wx h3 { font-size: 14px; } .wx-days { display: flex; align-items: flex-end; gap: 2px; margin-top: 4px; } .wx-days div { flex: 1; min-width: 0; display: grid; justify-items: center; gap: 2px; font: 12px/1.25 var(--font); font-variant-numeric: tabular-nums; }
+.wx-days b { font-weight: 700; min-height: 15px; } .wx-days i { width: 100%; max-width: 26px; } .wx-days i, .wx-key i, .tl-key .s { background: var(--snow); border-radius: 2px 2px 0 0; } .wx i.ahead, .wx .ahead i, .tl-key .s.ahead { background: rgba(139,189,217,.22); border: 1px dashed var(--snow); } .wx-days u { width: 100%; text-align: center; text-decoration: none; color: var(--ink-2); border-top: 1px solid var(--line-strong); padding-top: 2px; } .wx-days .on u { background: var(--snow); color: #0f1a2e; font-weight: 700; }
+.wx-days s { text-decoration: none; color: var(--ink-2); min-height: 15px; } .warm { color: #ffb74d; font-weight: 600; } .wx-key { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 6px 0; } .wx-key span { display: inline-flex; align-items: center; gap: 5px; } .wx-key i { width: 11px; height: 11px; }
+.wx table { width: 100%; border-collapse: collapse; font-size: 14px; } .wx th { text-align: left; font: inherit; letter-spacing: 0; text-transform: none; color: var(--ink-2); } .wx td { text-align: right; font-weight: 600; } .wx tr:first-child td { font-weight: 400; font-size: 12px; color: var(--ink-2); } .wx tr + tr { border-top: 1px solid var(--line); } .wx tr > * { padding: 4px 0; } .wx tr:first-child > * { padding: 0; }
+.tl-snow { fill: var(--snow); opacity: .75; } .tl-snow.ahead { fill: rgba(139,189,217,.18); stroke: var(--snow); opacity: 1; } .tl-key .s { width: 7px; height: 10px; }
 .look { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); } .look:first-child { border-top: 0; } .look span:last-child { margin-left: auto; color: var(--ink-2); }
 
 #busy { position: absolute; z-index: 4; top: 14px; left: calc(50% + 150px); transform: translateX(-50%); display: flex; align-items: center; gap: 9px; padding: 8px 15px 8px 11px; background: var(--card); border: 1px solid var(--line-strong); border-radius: 99px; box-shadow: var(--shadow); font-size: 14px; font-weight: 600; white-space: nowrap; }

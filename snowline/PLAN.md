@@ -30,7 +30,7 @@ forecast.
 |---|---|---|---|
 | `snowline-daily.yml` | 11:00 | Pass list, SNOTEL season, Mesonet snow depth, snow timeline (Mondays), then triggers imagery, files site feedback as issues, runs `release_check.py` | Commits `snowline/site/data/` to `main` |
 | `snowline-process-imagery.yml` | 13:00, and when the daily job triggers it | Every unprocessed pass over 10% of the area in the last 10 days: `update_date.sh` (fetch, classify, COGs, R2 upload), SNOTEL agreement, composites, terrain and range stats, STAC, R2 prune | Tiles to R2. Commits `data_10m/dates.json`, `data_10m/*/snowline.json`, `data/snotel_agreement.json`, `data/terrain_stats.json`, `data/range_stats.json`, `stac/` to `main` |
-| `snowline-wind.yml` | hourly at :25 | `fetch_wind.py --upload`: RTMA wind grid and station wind | R2 `wind/` only, nothing in git |
+| `snowline-wind.yml` | hourly at :25 | `fetch_wind.py --upload`: RTMA wind grid and station wind; `fetch_forecast.py --upload`: NOAA 7-day snow, water, gusts and temperature at the 45 SNOTEL stations | R2 `wind/` only, nothing in git |
 
 GitHub starts scheduled jobs late. The daily commit usually lands 17:00 to 19:30
 UTC, and the hourly wind job has been firing about every 5 hours.
@@ -86,6 +86,12 @@ is no "webcam on this date"; that would need an archive.
 the middle of each image about 200 m off north to south. `imagery.js` re-spaces the
 rows; `tests/site.test.mjs` checks it. The data and the SNOTEL check were never affected.
 
+**Weather (2026-12-24).** `app/weather.js` joins measured and forecast days: 14 days in a station's popup, bars
+on the timeline, and the station numbers can show the last or next 7 days. Measured new snow is the daily rise in
+depth, not counted when neither SWE nor the gauge rose (65 of 799 rises this season). It is settled snow and NOAA's is
+fresh, so the popup shows water for both. NRCS drops closed stations from its list, so `build_snotel_season.py` keeps
+saved readings. A forecast is shown only with the newest map.
+
 **Removed in the rebuild:** the satellite-orbit animation, "draw an area to request", the "most recent
 composite" view that keeps newer cloud (the clear one stays as "Clouds filled in"), the strip-edge line,
 and the usual-snow and forest layers (both cover only the old, smaller area). The data files and scripts
@@ -101,6 +107,9 @@ are still here.
   `--recent`. Until then the site hatches the gap and counts it as not seen.
 - **Wind cadence**: the hourly cron runs about every 5 hours. Undecided whether
   to move the trigger off GitHub.
+- **Forecast range.** NOAA's National Blend of Models has 10th to 90th percentile 24-hour snow in a free station
+  bulletin; 27 of 36 SNOTEL sites checked are in it. Better than one number. Never add daily percentiles together.
+- **Forecast against measured.** Nothing is archived, so the forecast can't be scored yet. Score water, not depth.
 - **Ridge wind stations** (Bridger, Lone Peak) are only on Synoptic, which needs
   a token. Not set up.
 - **Mesonet snow depth is slow.** In Nov-Dec 2026 it used 846-878 s of the daily job's
