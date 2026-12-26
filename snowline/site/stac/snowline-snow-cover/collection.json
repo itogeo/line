@@ -54,7 +54,7 @@
    "interval": [
     [
      "2025-10-03T00:00:00Z",
-     "2026-12-23T23:59:59Z"
+     "2026-12-25T23:59:59Z"
     ]
    ]
   }
@@ -623,6 +623,11 @@
   {
    "rel": "item",
    "href": "./2026-12-23/2026-12-23.json",
+   "type": "application/geo+json"
+  },
+  {
+   "rel": "item",
+   "href": "./2026-12-25/2026-12-25.json",
    "type": "application/geo+json"
   }
  ]
